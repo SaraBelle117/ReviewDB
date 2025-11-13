@@ -53,10 +53,8 @@ Steps to run the app:
 ## Contributions
 
 List each member’s work.  
-Example:
-
-- Member 1 – Frontend + Backend (Feature 1, Feature 2)
-- Member 2 – Frontend + Backend (Feature 3, Feature 4)
+- Sara Theriault - Frontend + Backend (Search/Category Browsing Page, User Dashboard and Admin Dashboard)
+- Griffin Volquartsen - Frontend + Backend (Login/Signup Page, Professional Details/Reviews Page, and AI Summary Integration)
 
 ## API Setup
 
