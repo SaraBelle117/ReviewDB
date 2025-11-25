@@ -53,6 +53,7 @@ h3 {
   font-size: 1.4rem;
 }
 
+/* Home page */
 .category-button{
   background-color: #18beb1;
   border-radius: 12px;
@@ -119,4 +120,23 @@ button:focus-visible {
   button {
     background-color: #2bc46f;
   }
+}
+
+/* Browser/Search Page */
+.search-button {
+  background-color: #7df5b3;
+  font-size: 0.85rem;
+  font-weight: 550;
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+
+.search-button:hover {
+  border-color: #9ae2b6;
+}
+
+.search-button:focus,
+.search-button:focus-visible {
+  outline: 2px solid #9ae2b6;
+  outline-offset: 2px;
 }
