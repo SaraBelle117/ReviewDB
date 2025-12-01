@@ -1,5 +1,6 @@
 //Browser.jsx by Sara Theriault
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { Link } from 'react-router-dom';
 import searchIcon from "/icons/search.png";
 import emptyStarIcon from "/icons/empty-star.png";
 import fullStarIcon from "/icons/full-star.png";
@@ -60,12 +61,57 @@ function SearchHeader({search, onSearchChange, onFiltersClick}){
     );
 }
 
+function ProfessionalCard({professional}) {
+    return (
+        <Link
+            to={`/professional/${professional.id}`}
+            className="rounded-xl bg-gray-300 shadow-md p-4 hover:shadow-lg transition-shadow">
+            <h3 className="professional-name">{professional.name}</h3>
+            <p className="text-sm text-gray-600">{professional.category}</p>
+            <p className="text-sm text-gray-500">{professional.location}</p>
+            <div className="mt-2 flex items-center gap-2">
+                <RatingStars rating={professional.avgRating} />
+                <span className="text-sm text-gray-600">({professional.avgRating})</span>
+            </div>
+        </Link>
+    );
+}
+
 export default function Browser () {
     const [search, setSearch] = useState("");
     const [showFilters, setShowFilters] = useState(false);
     const [minRating, setMinRating] = useState(0);
     const [location, setLocation] = useState("");
     const [category, setCategory] = useState("All Categories");
+
+    const [professionals, setProfessionals] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        fetch('http://localhost:3001/api/professionals')
+            .then((res) => {
+                if(!res.ok) throw new Error('Failed to fetch');
+                return res.json();
+            })
+            .then((data) => {
+                setProfessionals(data);
+                setLoading(false);
+            })
+            .catch((err) => {
+                setError(err.message);
+                setLoading(false);
+            });
+    }, []);
+
+    const filteredProfessionals = professionals.filter((p) => {
+        const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
+        const matchesCategory = category === 'All Categories' || p.category === category;
+        const matchesLocation = location === "" || p.location.toLowerCase().includes(location.toLowerCase());
+        const matchesRating = p.avgRating >= minRating;
+        
+        return matchesSearch && matchesCategory && matchesLocation && matchesRating;
+    });
 
     const handleClearFilters = () => {
         setCategory("All Categories");
@@ -141,7 +187,29 @@ export default function Browser () {
                     <hr className="mt-4 border-teal-900/70 " />
                     </>
                 )}
+
+                {/* Results section */}
+                <div className="mt-6">
+                    {loading && <p className="text-gray-600">Loading professionals...</p>}    
+                    {error && <p className="text-red-500">Error: {error}</p>}
+
+                    {!loading && !error && (
+                        <>
+                        <p className="text-med p-2 text-emerald-300">
+                            Showing {filteredProfessionals.length} result{filteredProfessionals.length !== 1 ? 's' : ''}
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {filteredProfessionals.map((p) => (
+                                <ProfessionalCard key={p.id} professional={p} />
+                            ))}
+                        </div>
+                        {filteredProfessionals.length === 0 && (
+                            <p className="text-emerald-300 text-med text-center py-8">No professionals match your filters.</p>
+                        )}
+                        </>
+                )}
         </div>
+    </div>
 
     );
 }
