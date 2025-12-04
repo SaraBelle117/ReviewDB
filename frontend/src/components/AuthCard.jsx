@@ -1,14 +1,57 @@
 import React, { useState } from 'react';
 import { User, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function AuthCard() {
   const [userType, setUserType] = useState('user');
   const [authMode, setAuthMode] = useState('login');
   const [showPassword, setShowPassword] = useState(false);
+  
+  // State for form inputs
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  
+  const navigate = useNavigate();
 
   const handleUserTypeChange = (type) => {
     setUserType(type);
     if (type === 'admin') setAuthMode('login');
+  };
+
+  const handleSubmit = async () => {
+    setError('');
+    
+    try {
+      // API CALL TO BACKEND
+      const response = await fetch('http://localhost:5000/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      
+      const data = await response.json();
+
+      if (data.success) {
+        // Store auth data (Using localStorage for this assignment)
+        localStorage.setItem('userRole', data.role);
+        localStorage.setItem('userName', data.user.name);
+        
+        alert(`Login Successful! Welcome ${data.role}`);
+        
+        // Redirect based on role 
+        if (data.role === 'admin') {
+            // In the real app, this would go to /admin-dashboard
+            navigate('/'); 
+        } else {
+            navigate('/professional/1'); 
+        }
+      } else {
+        setError('Login failed. Please try again.');
+      }
+    } catch (err) {
+      setError('Cannot connect to server. Is backend running?');
+    }
   };
 
   return (
@@ -52,8 +95,10 @@ export default function AuthCard() {
             </div>
             <input
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#21B6A8] focus:border-transparent transition-all duration-200"
-              placeholder={userType === 'admin' ? "Admin ID" : "Email Address"}
+              placeholder={userType === 'admin' ? "Admin ID (try 'admin@test.com')" : "Email Address"}
             />
           </div>
 
@@ -63,6 +108,8 @@ export default function AuthCard() {
             </div>
             <input
               type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="block w-full pl-10 pr-10 py-3 border border-gray-200 rounded-xl leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#21B6A8] focus:border-transparent transition-all duration-200"
               placeholder="Password"
             />
@@ -74,31 +121,20 @@ export default function AuthCard() {
             </button>
           </div>
         </div>
+        
+        {/* Error Message Display */}
+        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
 
-        {/* Buttons */}
-        <div className="flex items-center justify-between text-sm">
-          {userType === 'user' && (
-            <button 
-              onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
-              className="font-medium text-[#21B6A8] hover:text-[#116530] transition-colors"
-            >
-              {authMode === 'login' ? "Create account" : "Already have an account?"}
-            </button>
-          )}
-          <a href="#" className="font-medium text-gray-500 hover:text-[#116530] transition-colors ml-auto">
-            Forgot password?
-          </a>
-        </div>
-
-        <button className="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-[#18A558] hover:bg-[#116530] transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+        <button 
+          onClick={handleSubmit}
+          className="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-[#18A558] hover:bg-[#116530] transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+        >
           <span className="absolute left-0 inset-y-0 flex items-center pl-3">
             <ArrowRight className="h-5 w-5 text-[#A3EBB1] group-hover:text-white transition-colors" />
           </span>
           {authMode === 'login' ? 'Sign In' : 'Create Account'}
         </button>
       </div>
-      
-      
     </div>
   );
 }
