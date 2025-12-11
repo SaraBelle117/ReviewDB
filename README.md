@@ -176,7 +176,6 @@ Both AI features (Review Summarization and Auto-Tag Generator) use the Google Ge
 
 1. **Sign up** at [Google AI Studio](https://aistudio.google.com/)
 2. **Create an API key** from the API Keys section
-3. **Note:** The Gemini 2.0 Flash model is free to use with generous rate limits
 4. **Add the key** to your `.env` file:
    ```
    GEMINI_API_KEY=your_api_key_here
