@@ -1,148 +1,20 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: dark;
-  color: rgba(17, 15, 15, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Custom Animation Classes */
+.animate-blob {
+  animation: blob 7s infinite;
 }
-
-#root{
-  flex-direction: column;
-  align-items: center;
+.animation-delay-2000 {
+  animation-delay: 2s;
 }
-
-a {
-  font-weight: 500;
-  text-decoration: inherit;
+.animation-delay-4000 {
+  animation-delay: 4s;
 }
-a:hover {
-  color: #1dca49;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.1em;
-  line-height: 1.1;
-  font-weight: 700;
-  color: white;
-}
-
-h2 {
-  color: #88f79e;
-  font-weight: 600;
-  text-align: center;
-}
-
-h3 {
-  color: white;
-  font-weight: 650;
-  font-size: 1.4rem;
-}
-
-/* Home page */
-.category-button{
-  background-color: #18beb1;
-  border-radius: 12px;
-  padding: 2rem;
-  text-align: center;
-  cursor: pointer;
-  border: none;
-  transition: background-color 0.2s ease;
-}
-
-.category-button:hover {
-  background-color: #118a7a;
-}
-
-.category-button:focus,
-.category-button:focus-visible {
-  outline: 2px solid #abeec5;
-  outline-offset: 2px;
-}
-
-.prof-button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  background-color: #4ac481;
-  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.prof-button:hover {
-  background-color: #18a558;
-}
-
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #9ae2b6;
-}
-button:focus,
-button:focus-visible {
-  outline: 2px solid #9ae2b6;
-  outline-offset: 2px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #213547;
-    background-color: rgb(34, 33, 33);
-  }
-  a:hover {
-    color: #a3ebb1;
-  }
-  button {
-    background-color: #2bc46f;
-  }
-}
-
-/* Browser/Search Page */
-.search-button {
-  background-color: #7df5b3;
-  font-size: 0.85rem;
-  font-weight: 550;
-  border-radius: 0.75rem;
-  cursor: pointer;
-}
-
-.search-button:hover {
-  border-color: #9ae2b6;
-}
-
-.search-button:focus,
-.search-button:focus-visible {
-  outline: 2px solid #9ae2b6;
-  outline-offset: 2px;
-}
-
-.professional-name {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: black;
+@keyframes blob {
+  0% { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
 }
