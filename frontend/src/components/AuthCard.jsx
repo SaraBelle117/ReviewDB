@@ -4,59 +4,76 @@ import { useNavigate } from 'react-router-dom';
 
 export default function AuthCard() {
   const [userType, setUserType] = useState('user');
-  const [authMode, setAuthMode] = useState('login');
+  const [authMode, setAuthMode] = useState('login'); // 'login' or 'signup'
   const [showPassword, setShowPassword] = useState(false);
   
   // State for form inputs
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [username, setUsername] = useState(''); // Only used for Signup
   const [error, setError] = useState('');
   
   const navigate = useNavigate();
 
   const handleUserTypeChange = (type) => {
     setUserType(type);
-    if (type === 'admin') setAuthMode('login');
+    if (type === 'admin') setAuthMode('login'); // Admins can't sign up
   };
 
   const handleSubmit = async () => {
     setError('');
     
+    // Determine which backend endpoint to hit
+    const endpoint = authMode === 'login' 
+      ? 'http://localhost:5000/auth/login' 
+      : 'http://localhost:5000/auth/signup';
+
+    // Prepare data payload (include username only for signup)
+    const payload = authMode === 'login'
+      ? { email, password }
+      : { email, password, username };
+
     try {
-      // API CALL TO BACKEND
-      const response = await fetch('http://localhost:5000/auth/login', {
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify(payload)
       });
       
       const data = await response.json();
 
       if (data.success) {
-        // Store auth data (Using localStorage for this assignment)
-        localStorage.setItem('userRole', data.role);
-        localStorage.setItem('userName', data.user.name);
-        
-        alert(`Login Successful! Welcome ${data.role}`);
-        
-        // Redirect based on role 
-        if (data.role === 'admin') {
-            // In the real app, this would go to /admin-dashboard
-            navigate('/'); 
+        if (authMode === 'signup') {
+            // SUCCESSFUL SIGNUP: Switch to login mode
+            alert("Account created successfully! Please sign in.");
+            setAuthMode('login');
+            setPassword(''); // Clear sensitive fields
         } else {
-            navigate('/professional/1'); 
+            // SUCCESSFUL LOGIN: Save data and redirect
+            localStorage.setItem('userRole', data.role);
+            localStorage.setItem('userId', data.user.id);
+            localStorage.setItem('userName', data.user.name);
+            
+            alert(`Welcome ${data.user.name}!`);
+            
+            if (data.role === 'admin') {
+                navigate('/'); // Or /admin-dashboard
+            } else {
+                navigate('/professional/1'); // Go to Professional Details page
+            }
         }
       } else {
-        setError('Login failed. Please try again.');
+        setError(data.message || 'Action failed');
       }
     } catch (err) {
-      setError('Cannot connect to server. Is backend running?');
+      console.error(err);
+      setError('Cannot connect to server. Is the backend running?');
     }
   };
 
   return (
     <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden relative z-10 animate-fade-in-up">
-      {/* Header */}
+      {/* Header Section */}
       <div className="bg-[#116530] p-8 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-[#18A558] opacity-10 pattern-grid-lg"></div>
         <h2 className="text-3xl font-bold text-white mb-2 relative z-10">
@@ -69,7 +86,7 @@ export default function AuthCard() {
         </p>
       </div>
 
-      {/* Type Toggle */}
+      {/* User Type Toggle (User vs Admin) */}
       <div className="flex border-b border-gray-100">
         <button
           onClick={() => handleUserTypeChange('user')}
@@ -89,6 +106,24 @@ export default function AuthCard() {
 
       <div className="p-8 space-y-6">
         <div className="space-y-4">
+          
+          {/* USERNAME FIELD (Conditional: Only show for User Signup) */}
+          {authMode === 'signup' && (
+            <div className="relative group animate-fade-in">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <User className="h-5 w-5 text-gray-400 group-focus-within:text-[#21B6A8] transition-colors" />
+                </div>
+                <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#21B6A8] focus:border-transparent transition-all duration-200"
+                placeholder="Full Name / Username"
+                />
+            </div>
+          )}
+
+          {/* Email Field */}
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Mail className="h-5 w-5 text-gray-400 group-focus-within:text-[#21B6A8] transition-colors" />
@@ -98,10 +133,11 @@ export default function AuthCard() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="block w-full pl-10 pr-3 py-3 border border-gray-200 rounded-xl leading-5 bg-gray-50 placeholder-gray-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#21B6A8] focus:border-transparent transition-all duration-200"
-              placeholder={userType === 'admin' ? "Admin ID (try 'admin@test.com')" : "Email Address"}
+              placeholder={userType === 'admin' ? "Admin ID" : "Email Address"}
             />
           </div>
 
+          {/* Password Field */}
           <div className="relative group">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Lock className="h-5 w-5 text-gray-400 group-focus-within:text-[#21B6A8] transition-colors" />
@@ -123,8 +159,28 @@ export default function AuthCard() {
         </div>
         
         {/* Error Message Display */}
-        {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+        {error && <p className="text-red-500 text-sm text-center font-medium animate-pulse">{error}</p>}
 
+        {/* Toggle between Login and Signup modes */}
+        <div className="flex items-center justify-between text-sm">
+          {userType === 'user' && (
+            <button 
+              onClick={() => {
+                setAuthMode(authMode === 'login' ? 'signup' : 'login');
+                setError(''); // Clear errors when switching
+              }}
+              className="font-medium text-[#21B6A8] hover:text-[#116530] transition-colors"
+            >
+              {authMode === 'login' ? "Create account" : "Already have an account?"}
+            </button>
+          )}
+          
+          <a href="#" className="font-medium text-gray-500 hover:text-[#116530] transition-colors ml-auto">
+            Forgot password?
+          </a>
+        </div>
+
+        {/* Submit Button */}
         <button 
           onClick={handleSubmit}
           className="group relative w-full flex justify-center py-3.5 px-4 border border-transparent text-sm font-semibold rounded-xl text-white bg-[#18A558] hover:bg-[#116530] transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
@@ -134,6 +190,13 @@ export default function AuthCard() {
           </span>
           {authMode === 'login' ? 'Sign In' : 'Create Account'}
         </button>
+      </div>
+      
+      {/* Footer */}
+      <div className="bg-gray-50 px-8 py-4 border-t border-gray-100 flex items-center justify-center">
+        <p className="text-xs text-gray-500 text-center">
+          Protected by ReviewGuard Security Systems.
+        </p>
       </div>
     </div>
   );
