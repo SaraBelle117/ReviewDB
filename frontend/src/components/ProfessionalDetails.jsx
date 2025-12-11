@@ -11,7 +11,7 @@ export default function ProfessionalDetails() {
   const userRole = localStorage.getItem('userRole');
 
   useEffect(() => {
-    // Fetch data from our new Backend
+    // Fetch data from backend
     fetch(`http://localhost:5000/api/professionals/${id || 1}`) // Default to ID 1 if none provided
       .then(res => res.json())
       .then(data => {

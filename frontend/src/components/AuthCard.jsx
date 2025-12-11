@@ -28,7 +28,7 @@ export default function AuthCard() {
       ? 'http://localhost:5000/auth/login' 
       : 'http://localhost:5000/auth/signup';
 
-    // Prepare data payload (include username only for signup)
+    // Prepare data payload 
     const payload = authMode === 'login'
       ? { email, password }
       : { email, password, username };

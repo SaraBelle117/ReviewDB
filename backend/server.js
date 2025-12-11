@@ -4,7 +4,7 @@ const db = require('./db'); // Import the database connection we created
 const app = express();
 const port = 5000;
 
-// Middleware
+
 app.use(cors());
 app.use(express.json());
 
