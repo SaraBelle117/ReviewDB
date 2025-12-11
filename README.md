@@ -1,6 +1,4 @@
-# Use this README to document how your code in this folder is organized.
-
-# Final Project – [Project Title]
+# ReviewDB – Final Project
 
 ## Table of Contents
 
@@ -13,57 +11,200 @@
 - [Contributions](#contributions)
 - [API Setup](#api-setup)
 
+---
+
 ## Introduction
 
-Short overview of the problem, purpose, users, and goals.  
-Mention if the project is original or inspired by something.
+**ReviewDB** is a full-stack web application that allows users to browse and review trusted professionals such as doctors, professors, therapists, and more. The platform aims to help users make informed decisions when selecting service providers by offering a centralized, user-friendly interface to read and submit reviews.
+
+This project was developed as the Final Project for **SE/COM S 3190 – Construction of User Interfaces (Fall 2025)** at Iowa State University.
+
+**Target Users:**
+- General users looking for trustworthy professionals in various categories
+- Professionals who want visibility and feedback
+- Administrators managing platform content and user activity
+
+---
 
 ## Project Description
 
-Summarize main features, user flow, and CRUD operations.
+ReviewDB provides the following core functionalities:
+
+**User Features:**
+- Browse professionals by category (Doctor, Professor, Therapist, etc.)
+- Search professionals by name, location, and minimum rating
+- View detailed professional profiles with aggregated reviews
+- Submit and manage personal reviews
+- User authentication (signup/login)
+
+**Admin Features:**
+- Manage professionals and user accounts
+- Monitor reviews and platform activity
+- AI-powered auto-tag generation for reviews (identifies tags like "good listener," "long wait times," etc.)
+
+**AI Integration:**
+- **AI Review Summarization** – Generates concise summaries of professional reviews (Griffin)
+- **Auto-Tag Generator** – AI reads reviews and auto-generates descriptive tags (Sara)
+
+**CRUD Operations:**
+- **Professionals:** Create, Read, Update, Delete
+- **Reviews:** Create, Read, Update, Delete
+- **Users:** Create, Read, Update, Delete
+
+---
 
 ## File Structure
 
-```
-frontend/
-backend/
-Documents/
-```
+TODO
+
+---
 
 ## Code & Logic
 
-Explain briefly:
+### Frontend-Backend Communication
 
-- How the frontend communicates with the backend
-- How the database is used
-- Include a few small code snippets (component, route, or DB logic)
+The React frontend communicates with the Express backend through RESTful API calls using `fetch()`. Data is retrieved on component mount using React's `useEffect` hook and stored in component state with `useState`.
 
-## Screenshots
+**Example: Fetching professionals on the Browse page**
+```jsx
+useEffect(() => {
+  fetch('http://localhost:3001/api/professionals')
+    .then(res => res.json())
+    .then(data => setProfessionals(data))
+    .catch(err => setError('Failed to load professionals'));
+}, []);
+```
 
-Add 4 screenshots (2 per member) with short captions describing each page.
+### Backend API Structure
+
+The Express server handles all CRUD operations and connects to the database.
+
+**Example: GET endpoint for professionals**
+```javascript
+app.get('/api/professionals', async (req, res) => {
+  try {
+    const professionals = await Professional.find();
+    res.json(professionals);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+```
+
+### State Management
+
+React hooks manage application state throughout the app:
+- `useState` for local component data (search queries, filter selections, form inputs)
+- `useEffect` for API calls and side effects
+- Props for passing data between parent and child components
+
+---
+
 
 ## Setup
 
-Steps to run the app:
+### Prerequisites
+- Node.js (v18+)
+- npm
+- MySQL
 
-1. `npm install`
-2. Add `.env` file
-3. `npm run dev`
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <your-gitlab-repo-url>
+   cd reviewdb
+   ```
+
+2. **Install frontend dependencies**
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+3. **Install backend dependencies**
+   ```bash
+   cd ../backend
+   npm install
+   ```
+
+4. **Configure environment variables**
+   
+   Create a `.env` file in the `backend/` directory:
+   ```
+   PORT=3001
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASSWORD=your_password
+   DB_NAME=reviewdb
+   GEMINI_API_KEY=your_gemini_api_key_here
+   ```
+
+5. **Start the backend server**
+   ```bash
+   cd backend
+   npm run dev
+   # or: node server.js
+   ```
+
+6. **Start the frontend development server**
+   ```bash
+   cd frontend
+   npm run dev
+   ```
+
+7. **Access the application**
+   - Frontend: `http://localhost:5173`
+   - Backend API: `http://localhost:3001`
+
+---
 
 ## Contributions
 
-List each member’s work.  
-- Sara Theriault - Frontend + Backend (Search/Category Browsing Page, User Dashboard and Admin Dashboard)
-- Griffin Volquartsen - Frontend + Backend (Login/Signup Page, Professional Details/Reviews Page, and AI Summary Integration)
+| Team Member | Features (Frontend + Backend) |
+|-------------|-------------------------------|
+| **Sara Theriault** | Home/Landing Page, Browse/Search Page (with filtering), User Dashboard, Admin Dashboard, Auto-Tag Generator AI Feature |
+| **Griffin Volquartsen** | Login/Signup Page, Professional Details Page, Reviews Page, AI Review Summarization Feature |
+
+---
 
 ## API Setup
 
-If your project uses external APIs (for example: OpenAI, Google Maps, or Weather API), include clear instructions for each one.
+### Google Gemini API (for AI Features)
 
-For every API used:
+Both AI features (Review Summarization and Auto-Tag Generator) use the Google Gemini API.
 
-1. Explain how to sign up on the provider’s website.
-2. Describe how to create or generate an API key.
-3. If the API is paid or has usage limits, clearly mention that.
-4. Note any extra steps needed (like enabling specific services, adding billing info, or setting access permissions).
-5. Add where and how the key should be stored (for example, in the `.env` file).
+1. **Sign up** at [Google AI Studio](https://aistudio.google.com/)
+2. **Create an API key** from the API Keys section
+4. **Add the key** to your `.env` file:
+   ```
+   GEMINI_API_KEY=your_api_key_here
+   ```
+
+### Database Setup (MySQL)
+
+1. **Install MySQL** if you haven't already
+2. **Create the database:**
+   ```sql
+   CREATE DATABASE reviewdb;
+   ```
+3. **Add your credentials** to the `.env` file:
+   ```
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASSWORD=your_password
+   DB_NAME=reviewdb
+   ```
+4. **Run any migration/seed scripts** (if applicable) to set up tables
+
+---
+
+## Course Information
+
+**Course:** SE/COM S 3190 – Construction of User Interfaces  
+**Semester:** Fall 2025  
+**Institution:** Iowa State University
+
+**Team Members:**
+- Sara Theriault – sarab117@iastate.edu
+- Griffin Volquartsen – griffinv@iastate.edu
