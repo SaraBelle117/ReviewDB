@@ -3,11 +3,31 @@ const mysql = require('mysql2/promise');
 const express = require('express');
 const cors = require('cors');
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
+const multer = require('multer');
+const path = require('path');
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, '../frontend/public/uploads'));
+  },
+  filename: (req, file, cb) => {
+    const uniqueName = `${Date.now()}-${file.originalname}`;
+    cb(null, uniqueName);
+  }
+});
+
+const upload = multer({ storage });
 
 app.use(cors());
 app.use(express.json());
+
+// SERVE UPLOADED IMAGES
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, '../frontend/public/uploads'))
+);
 
 const db = mysql.createPool({
     host: process.env.DB_HOST,
@@ -25,7 +45,7 @@ app.get('/api/users', (req, res) => {
     res.json(mockUsers);
 });
 
-// 2. Login Endpoint
+// Login Endpoint
 app.post('/auth/login', async (req, res) => {
   const { email, password } = req.body;
   
@@ -49,50 +69,85 @@ app.post('/auth/login', async (req, res) => {
 });
 
 // LIST (GET) - Get all professionals
-app.get('/api/professionals', (req, res) => {
-    db.query('SELECT * FROM professionals', (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
+app.get('/api/professionals', async (req, res) => {
+    try {
+        const [results] = await db.query('SELECT * FROM professionals');
         res.json(results);
-    });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 // READ (GET) - Get user by ID
-app.get('/api/users/:id', (req, res) => {
+app.get('/api/users/:id', async (req, res) => {
     const userId = req.params.id;
-    db.query('SELECT id, name, email, role, picture, createdAt FROM users WHERE id = ?', [userId], (err, results) => {
-        if(err) return res.status(500).json({error: err.message});
-        if(results.length === 0) return res.status(404).json({error: err.message});
+    try {
+        const [results] = await db.query('SELECT id, username, email, role, bio, picture, createdAt FROM users WHERE id = ?', [userId]);
+        if (results.length === 0) return res.status(404).json({ error: 'User not found' });
         res.json(results[0]);
-    });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
 // LIST (GET) - Get user's saved professionals
-app.get('/api/users/:id/saved', (req, res) => {
+app.get('/api/users/:id/saved', async (req, res) => {
     const userId = req.params.id;
-    db.query(`
-        SELECT p.* FROM professionals p
-        JOIN saved_professionals sp ON p.id = sp.profId
-        WHERE sp.userId = ?`, [userId], (err, results) => {
-            if(err) return res.status(500).json({error: err.message});
-            res.json(results);
-        });
+    try {
+        const [results] = await db.query(`
+            SELECT p.* FROM professionals p
+            JOIN saved_professionals sp ON p.id = sp.profId
+            WHERE sp.userId = ?`, [userId]);
+        res.json(results);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
+
+// UPDATE (PUT) - Update user's information
+app.put('/api/users/:id', async (req, res) => {
+  const { username, bio, picture } = req.body;
+  const userId = req.params.id;
+
+  try {
+    await db.query(
+      'UPDATE users SET username = ?, bio = ?, picture = ? WHERE id = ?',
+      [username, bio, picture, userId]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Upload profile picture
+app.post('/api/upload', upload.single('image'), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: 'No file uploaded' });
+  }
+
+  const imageUrl = `http://localhost:${PORT}/uploads/${req.file.filename}`;
+  res.json({ success: true, url: imageUrl });
+});
+
 
 // LIST (GET) - Get user's reviews
-app.get('/api/users/:id/reviews', (req, res) => {
+app.get('/api/users/:id/reviews', async (req, res) => {
     const userId = req.params.id;
-    db.query(`
-        SELECT r.*, p.name as profName, p.category 
-        FROM reviews r
-        JOIN professionals p ON r.profId = p.id
-        WHERE r.userId = ?
-    `, [userId], (err, results) => {
-        if (err) return res.status(500).json({ error: err.message });
+    try {
+        const [results] = await db.query(`
+            SELECT r.*, p.name as profName, p.category 
+            FROM reviews r
+            JOIN professionals p ON r.profId = p.id
+            WHERE r.userId = ?
+        `, [userId]);
         res.json(results);
-    });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
-// 3. Signup Endpoint
+// Signup Endpoint
 app.post('/auth/signup', async (req, res) => {
   const { email, password, username } = req.body;
   
@@ -125,18 +180,13 @@ app.post('/auth/signup', async (req, res) => {
   }
 });
 
-// 4. Get Professional Details
+// Get Professional Details
 app.get('/api/professionals/:id', async (req, res) => {
   const proId = req.params.id;
 
   try {
     const [proRows] = await db.query(
-      `SELECT p.*, c.name as category_name, AVG(r.rating) as avg_rating 
-       FROM professionals p 
-       LEFT JOIN categories c ON p.category_id = c.id 
-       LEFT JOIN reviews r ON p.id = r.professional_id
-       WHERE p.id = ?
-       GROUP BY p.id`, 
+      'SELECT * FROM professionals WHERE id = ?', 
       [proId]
     );
 
@@ -147,15 +197,14 @@ app.get('/api/professionals/:id', async (req, res) => {
     const [reviewRows] = await db.query(
       `SELECT r.*, u.username as user 
        FROM reviews r 
-       JOIN users u ON r.user_id = u.id 
-       WHERE r.professional_id = ? 
-       ORDER BY r.created_at DESC`, 
+       JOIN users u ON r.userId = u.id 
+       WHERE r.profId = ? 
+       ORDER BY r.createdAt DESC`, 
       [proId]
     );
 
     const professional = proRows[0];
     professional.reviews = reviewRows; 
-    professional.rating = professional.avg_rating || 0; 
 
     res.json(professional);
   } catch (err) {
@@ -164,7 +213,7 @@ app.get('/api/professionals/:id', async (req, res) => {
   }
 });
 
-// 5. Post a Review
+// Post a Review
 app.post('/api/reviews', async (req, res) => {
   const { user_id, professional_id, rating, comment } = req.body;
 
@@ -188,4 +237,12 @@ app.post('/api/reviews', async (req, res) => {
 // Start Server
 app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+
+process.on('unhandledRejection', (err) => {
+  console.error('Unhandled Rejection:', err);
 });

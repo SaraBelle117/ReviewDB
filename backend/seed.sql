@@ -1,7 +1,7 @@
 USE reviewdb;
 
 -- Users
-INSERT INTO users (name, email, password, role, picture) VALUES 
+INSERT INTO users (username, email, password, role, picture) VALUES 
 ('Sara Theriault', 'sarab117@iastate.edu', 'password123', 'user', NULL),
 ('Griffin Volquartsen', 'griffinv@iastate.edu', 'password123', 'user', NULL),
 ('Admin', 'admin@test.com', 'admin123', 'admin', NULL);

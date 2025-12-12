@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { User, Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import BlobBackgroundWrapper from './BlobBackgroundWrapper';
 
 export default function AuthCard() {
   const [userType, setUserType] = useState('user');
@@ -26,8 +25,8 @@ export default function AuthCard() {
     
     // Determine which backend endpoint to hit
     const endpoint = authMode === 'login' 
-      ? 'http://localhost:5000/auth/login' 
-      : 'http://localhost:5000/auth/signup';
+      ? 'http://localhost:5001/auth/login' 
+      : 'http://localhost:5001/auth/signup';
 
     // Prepare data payload 
     const payload = authMode === 'login'
@@ -60,7 +59,7 @@ export default function AuthCard() {
             if (data.role === 'admin') {
                 navigate('/'); // Or /admin-dashboard
             } else {
-                navigate('/professional/1'); // Go to Professional Details page
+                navigate('/user'); // Go to Professional Details page
             }
         }
       } else {
@@ -73,10 +72,9 @@ export default function AuthCard() {
   };
 
   return (
-    <BlobBackgroundWrapper>
     <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden relative z-10 animate-fade-in-up">
       {/* Header Section */}
-      <div className="bg-[#116530] p-8 text-center relative overflow-hidden">
+      <div className="bg-[#11655A] p-8 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-[#18A558] opacity-10 pattern-grid-lg"></div>
         <h2 className="text-3xl font-bold text-white mb-2 relative z-10">
           {userType === 'admin' ? 'Admin Portal' : (authMode === 'login' ? 'Welcome Back' : 'Join Us')}
@@ -201,6 +199,5 @@ export default function AuthCard() {
         </p>
       </div>
     </div>
-    </BlobBackgroundWrapper>
   );
 }
