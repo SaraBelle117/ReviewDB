@@ -1,5 +1,5 @@
 require('dotenv').config();
-const mysql = require('mysql2');s
+const mysql = require('mysql2');
 const express = require('express');
 const cors = require('cors');
 
@@ -38,16 +38,48 @@ app.post('/api/users', (req, res) => {
     res.status(201).json({id: 3, ...newUser});
 });
 
+// LIST (GET) - Get all professionals
 app.get('/api/professionals', (req, res) => {
-    const mockProfessionals = [
-        { id: 1, name: 'Dr. Kim Moore', category: 'Doctor', location: 'Ames, IA', avgRating: 4.8 },
-        { id: 2, name: 'Prof. John Smith', category: 'Professor', location: 'Des Moines, IA', avgRating: 4.2 },
-        { id: 3, name: 'Dr. Lisa Chen', category: 'Therapist', location: 'Ames, IA', avgRating: 4.9 },
-        { id: 4, name: 'Mike Johnson', category: 'Tutor', location: 'Iowa City, IA', avgRating: 3.5 },
-        { id: 5, name: 'Dr. Sarah Williams', category: 'Doctor', location: 'Ankeny, IA', avgRating: 4.0 },
-        { id: 6, name: 'Sara Theriault', category: 'Technician', location: 'Ames, IA', avgRating: 5.0 }
-    ];
-    res.json(mockProfessionals);
+    db.query('SELECT * FROM professionals', (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
+});
+
+// READ (GET) - Get user by ID
+app.get('/api/users/:id', (req, res) => {
+    const userId = req.params.id;
+    db.query('SELECT id, name, email, role, picture, createdAt, FROM users WHERE id = ?' [userId, (err, results) => {
+        if(err) return res.response(500).json({error: err.message});
+        if(results.length === 0) return res.status(404).json({error: err.message});
+        res.json(results[0]);
+    }]);
+});
+
+// LIST (GET) - Get user's saved professionals
+app.get('api/users/:id/saved', (req, res) => {
+    const userId = req.params.id;
+    db.query(`
+        SELECT p.* FROM professionals p
+        JOIN saved_professionals sp ON p.id = sp.profId
+        WHERE sp.userId = ?`, [userId], (err, results) => {
+            if(err) return res.status(500).json({error: err.message});
+            res.json(results);
+        });
+});
+
+// LIST (GET) - Get user's reviews
+app.get('/api/users/:id/reviews', (req, res) => {
+    const userId = req.params.id;
+    db.query(`
+        SELECT r.*, p.name as profName, p.category 
+        FROM reviews r
+        JOIN professionals p ON r.profId = p.id
+        WHERE r.userId = ?
+    `, [userId], (err, results) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json(results);
+    });
 });
 
 app.listen(PORT, () => {
