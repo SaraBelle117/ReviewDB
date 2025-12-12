@@ -1,9 +1,8 @@
 //Browser.jsx by Sara Theriault
 import { useState, useEffect } from "react";
 import { Link } from 'react-router-dom';
+import { Star } from 'lucide-react';
 import searchIcon from "/icons/search.png";
-import emptyStarIcon from "/icons/empty-star.png";
-import fullStarIcon from "/icons/full-star.png";
 import filterIcon from "/icons/filter.png";
 
 const CATEGORIES = [
@@ -21,11 +20,11 @@ function RatingStars({rating}){
     return(
         <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((i) => (
-                <img
+                <Star 
                     key={i}
-                    src={i <= rounded ? fullStarIcon : emptyStarIcon}
-                    alt={i <= rounded? "full star" : "empty star"}
-                    className="w-5 h-5" />
+                    size={20}
+                    className={i <= rounded ? "text-yellow-400 fill-current" : "text-gray-300"} 
+                />
             ))}
         </div>
     );
@@ -50,7 +49,7 @@ function SearchHeader({search, onSearchChange, onFiltersClick}){
             <button 
                 type="button"
                 onClick={onFiltersClick}
-                className="search-button flex items-center gap-2 px-3 py-2">
+                className="sara-search-button flex items-center gap-2 px-3 py-2">
                     <img 
                         src={filterIcon}
                         alt="filters"
@@ -65,14 +64,28 @@ function ProfessionalCard({professional}) {
     return (
         <Link
             to={`/professional/${professional.id}`}
-            className="rounded-xl bg-gray-300 shadow-md p-4 hover:shadow-lg transition-shadow">
-            <h3 className="professional-name">{professional.name}</h3>
-            <p className="text-sm text-gray-600">{professional.category}</p>
+            className="rounded-xl bg-white shadow-md p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-3 mb-2">
+                <img 
+                    src={professional.picture || "/icons/default-prof-avatar.png"} 
+                    alt={professional.name}
+                    className="w-12 h-12 rounded-full object-cover"
+                />
+                <div>
+                    <h3 className="sara-professional-name">{professional.name}</h3>
+                    <p className="text-sm text-gray-600">{professional.category}</p>
+                </div>
+            </div>
             <p className="text-sm text-gray-500">{professional.location}</p>
             <div className="mt-2 flex items-center gap-2">
                 <RatingStars rating={professional.avgRating} />
                 <span className="text-sm text-gray-600">({professional.avgRating})</span>
             </div>
+            {professional.sentimentSummary && (
+                <p className="mt-3 text-sm text-gray-500 italic line-clamp-2">
+                    "{professional.sentimentSummary}"
+                </p>
+            )}
         </Link>
     );
 }
@@ -89,7 +102,7 @@ export default function Browser () {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        fetch('http://localhost:3001/api/professionals')
+        fetch('http://localhost:5001/api/professionals')
             .then((res) => {
                 if(!res.ok) throw new Error('Failed to fetch');
                 return res.json();

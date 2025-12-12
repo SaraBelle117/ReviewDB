@@ -12,7 +12,7 @@ export default function ProfessionalDetails() {
 
   useEffect(() => {
     // Fetch data from backend
-    fetch(`http://localhost:5000/api/professionals/${id || 1}`) // Default to ID 1 if none provided
+    fetch(`http://localhost:5001/api/professionals/${id || 1}`) // Default to ID 1 if none provided
       .then(res => res.json())
       .then(data => {
         setProfessional(data);
@@ -33,17 +33,17 @@ export default function ProfessionalDetails() {
       {/* Header Profile Section */}
       <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col md:flex-row gap-6 items-center md:items-start border border-gray-100">
         <img 
-          src={professional.image} 
+          src={professional.picture || "/icons/default-prof-avatar.png"}
           alt={professional.name} 
           className="w-32 h-32 rounded-full object-cover border-4 border-[#A3EBB1]"
         />
         <div className="flex-1 text-center md:text-left">
           <h1 className="text-3xl font-bold text-[#116530]">{professional.name}</h1>
-          <p className="text-xl text-[#21B6A8] font-medium">{professional.specialty}</p>
+          <p className="text-xl text-[#21B6A8] font-medium">{professional.category}</p>
           <div className="flex items-center justify-center md:justify-start gap-2 mt-2">
             <Star className="w-5 h-5 text-yellow-400 fill-current" />
-            <span className="font-bold text-gray-700">{professional.rating}</span>
-            <span className="text-gray-400">({professional.reviews.length} reviews)</span>
+            <span className="font-bold text-gray-700">{professional.avgRating}</span>
+            <span className="text-gray-400">({(professional.reviews || []).length} reviews)</span>
           </div>
         </div>
       </div>
@@ -73,7 +73,7 @@ export default function ProfessionalDetails() {
           )}
         </div>
 
-        {professional.reviews.map((review) => (
+        {(professional.reviews || []).map((review) => (
           <div key={review.id} className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-2 mb-2">
