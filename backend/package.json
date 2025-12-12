@@ -1,15 +1,4 @@
 {
-  "name": "backend",
-  "version": "1.0.0",
-  "description": "This folder contains the server-side code for the project. It provides the API endpoints used by the frontend, handles business logic, and manages data operations. The backend is built with Node.js and Express, and includes configuration files, routes, controllers, and database logic as needed.",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
