@@ -1,0 +1,81 @@
+/* Sara's Component Styles - Home.jsx, Browser.jsx, UserDashboard.jsx, & AdminDashboard.jsx */
+
+/* Category Button - used in Home.jsx */
+.sara-category-button {
+  background-color: #18beb1;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.2s ease;
+}
+
+.sara-category-button:hover {
+  background-color: #118a7a;
+}
+
+.sara-category-button:focus,
+.sara-category-button:focus-visible {
+  outline: 2px solid #abeec5;
+  outline-offset: 2px;
+}
+
+/* Professional Button - used in Home.jsx */
+.sara-prof-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background-color: #4ac481;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.sara-prof-button:hover {
+  background-color: #18a558;
+}
+
+/* Search Button - used in Browser.jsx */
+.sara-search-button {
+  background-color: #7df5b3;
+  font-size: 0.85rem;
+  font-weight: 550;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 0.6em 1.2em;
+  font-family: inherit;
+}
+
+.sara-search-button:hover {
+  border-color: #9ae2b6;
+}
+
+.sara-search-button:focus,
+.sara-search-button:focus-visible {
+  outline: 2px solid #9ae2b6;
+  outline-offset: 2px;
+}
+
+/* Professional Name - used in Browser.jsx */
+.sara-professional-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: black;
+}
+
+/* Sara's specific heading styles for Home.jsx */
+.sara-home h2 {
+  color: #88f79e;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sara-home h3 {
+  color: white;
+  font-weight: 650;
+  font-size: 1.4rem;
+}

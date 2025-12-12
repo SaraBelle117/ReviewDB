@@ -2,19 +2,83 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom Animation Classes */
-.animate-blob {
-  animation: blob 7s infinite;
+
+:root {
+  font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: dark;
+  color: rgba(17, 15, 15, 0.87);
+  background-color: #242424;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-.animation-delay-2000 {
-  animation-delay: 2s;
+
+a {
+  font-weight: 500;
+  text-decoration: inherit;
 }
-.animation-delay-4000 {
-  animation-delay: 4s;
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
 }
-@keyframes blob {
-  0% { transform: translate(0px, 0px) scale(1); }
-  33% { transform: translate(30px, -50px) scale(1.1); }
-  66% { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
+
+/* ============================================
+   NAVBAR
+   ============================================ */
+.navbar {
+  background-color: #0E6655 !important; 
+}
+
+.navbar .nav-link {
+  color: #1FE0BA !important;
+}
+
+.navbar .nav-link:hover {
+  color: #C0F6EC !important;
+}
+
+
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out;
+}
+
+.pattern-grid-lg {
+  background-image: 
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 20px 20px;
 }

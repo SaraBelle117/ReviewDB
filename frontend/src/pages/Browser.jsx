@@ -50,7 +50,7 @@ function SearchHeader({search, onSearchChange, onFiltersClick}){
             <button 
                 type="button"
                 onClick={onFiltersClick}
-                className="search-button flex items-center gap-2 px-3 py-2">
+                className="sara-search-button flex items-center gap-2 px-3 py-2">
                     <img 
                         src={filterIcon}
                         alt="filters"
@@ -66,7 +66,7 @@ function ProfessionalCard({professional}) {
         <Link
             to={`/professional/${professional.id}`}
             className="rounded-xl bg-gray-300 shadow-md p-4 hover:shadow-lg transition-shadow">
-            <h3 className="professional-name">{professional.name}</h3>
+            <h3 className="sara-professional-name">{professional.name}</h3>
             <p className="text-sm text-gray-600">{professional.category}</p>
             <p className="text-sm text-gray-500">{professional.location}</p>
             <div className="mt-2 flex items-center gap-2">

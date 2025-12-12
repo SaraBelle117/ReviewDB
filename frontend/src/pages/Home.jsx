@@ -3,7 +3,7 @@
 export default function Home (){
 
     return(
-        <>
+        <div className="sara-home">
             <div className="p-6 flex flex-col justify-center gap-8">
                 <div className="p-8 rounded-xl bg-teal-700 w-full shadow-lg shadow-black/20">
                     <h1 className="text-center mb-4">ReviewDB: Find trusted professionals.</h1>
@@ -17,16 +17,16 @@ export default function Home (){
                 <h2 className="text-2xl">Top Categories</h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4">
-                    <button className="category-button">
+                    <button className="sara-category-button">
                         <h3>Professors</h3>
                     </button>
-                    <button className="category-button">
+                    <button className="sara-category-button">
                         <h3>Doctors</h3>
                     </button>
-                    <button className="category-button">
+                    <button className="sara-category-button">
                         <h3>Therapists</h3>
                     </button>
-                    <button className="category-button">
+                    <button className="sara-category-button">
                         <h3>Psychiatrists</h3>
                     </button>
                 
@@ -38,7 +38,7 @@ export default function Home (){
 
                 <div className="flex flex-col gap-4 mt-4">
 
-                    <button className="prof-button">
+                    <button className="sara-prof-button">
                         <div>
                             <p className="text-left text-white font-bold">Dr. Kim Moore</p>
                             <p className="text-left text-white">Doctor</p>
@@ -49,7 +49,7 @@ export default function Home (){
                         </div>
                     </button>
 
-                    <button className="prof-button">
+                    <button className="sara-prof-button">
                         <div>
                             <p className="text-left text-white font-bold">Dr. Janna McMaster</p>
                             <p className="text-left text-white">Psychiatrist</p>
@@ -60,7 +60,7 @@ export default function Home (){
                         </div>
                     </button>
 
-                    <button className="prof-button">
+                    <button className="sara-prof-button">
                         <div>
                             <p className="text-left text-white font-bold">Dr. Jacob Theriault </p>
                             <p className="text-left text-white">Therapist</p>
@@ -96,6 +96,6 @@ export default function Home (){
                     </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 }
