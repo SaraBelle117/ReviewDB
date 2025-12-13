@@ -32,7 +32,7 @@ function RatingStars({rating}){
 
 function SearchHeader({search, onSearchChange, onFiltersClick}){
     return(
-        <div className="flex items-center gap-5 rounded-2xl shadow-sm px-4 py-3 bg-emerald-500">
+        <div className="flex items-center gap-5 rounded-2xl shadow-lg shadow-black/20 px-4 py-3 bg-emerald-500">
             <div className="relative flex-1">
                 <img 
                     src={searchIcon}
@@ -64,7 +64,7 @@ function ProfessionalCard({professional}) {
     return (
         <Link
             to={`/professional/${professional.id}`}
-            className="rounded-xl bg-white shadow-md p-4 hover:shadow-lg transition-shadow">
+            className="rounded-xl bg-white shadow-lg p-4 hover:shadow-lg transition-shadow">
             <div className="flex items-center gap-3 mb-2">
                 <img 
                     src={professional.picture || "/icons/default-prof-avatar.png"} 
@@ -144,7 +144,7 @@ export default function Browser () {
 
                 {showFilters && (
                     <>
-                    <div className="mt-4 rounded-xl bg-teal-900 px-4 py-4">
+                    <div className="mt-4 rounded-xl bg-teal-700 px-4 py-4 shadow-lg shadow-black/20">
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                             {/* Category filter */}
                             <div>
@@ -208,7 +208,7 @@ export default function Browser () {
 
                     {!loading && !error && (
                         <>
-                        <p className="text-med p-2 text-emerald-300">
+                        <p className="text-med p-2 text-emerald-600">
                             Showing {filteredProfessionals.length} result{filteredProfessionals.length !== 1 ? 's' : ''}
                         </p>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

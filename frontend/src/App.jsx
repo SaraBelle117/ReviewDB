@@ -5,6 +5,7 @@ import Browser from "./pages/Browser";
 import UserDashboard from "./pages/UserDashboard";
 import AuthCard from "./components/AuthCard";
 import ProfessionalDetails from "./components/ProfessionalDetails";
+import AdminDashboard from "./pages/AdminDashboard";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
             </div>
           } />
           <Route path="/professional/:id" element={<ProfessionalDetails />} />
+          <Route path="/admin" element={<AdminDashboard />} /> 
         </Routes>
       </main>
     </div>

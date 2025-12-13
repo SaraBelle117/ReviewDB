@@ -1,6 +1,7 @@
 USE reviewdb;
 DROP TABLE IF EXISTS saved_professionals;
 DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS professional_requests;
 DROP TABLE IF EXISTS professionals;
 DROP TABLE IF EXISTS users;
 
@@ -42,4 +43,16 @@ CREATE TABLE saved_professionals (
     profId INT NOT NULL,
     FOREIGN KEY (userId) REFERENCES users(id),
     FOREIGN KEY (profId) REFERENCES professionals(id)
+);
+
+CREATE TABLE professional_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    location VARCHAR(100),
+    reason TEXT,
+    requestedBy INT,
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (requestedBy) REFERENCES users(id) ON DELETE SET NULL
 );

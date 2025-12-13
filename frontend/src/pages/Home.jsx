@@ -1,6 +1,36 @@
 //Home.jsx by Sara Theriault
+import {useState, useEffect} from 'react';
+import {Link} from 'react-router-dom';
 
 export default function Home (){
+    const ALL_CATEGORIES = ['Professor', 'Doctor', 'Therapist', 'Tutor', 'Technician', 'Massage Therapist', 'Chiropractor'];
+    const [topProfessionals, setTopProfessionals] = useState([]);
+    const [categories, setCategories] = useState(['Professors', 'Doctors', 'Therapists', 'Psychiatrists']);
+
+    useEffect(() => {
+        // Fetch professionals get top rated
+        fetch('http://localhost:5001/api/professionals')
+            .then(res => res.json())
+            .then(data => {
+                // Sort by avgRating descending, take top 3
+                const sorted = data.sort((a, b) => b.avgRating - a.avgRating).slice(0, 3);
+                setTopProfessionals(sorted);
+
+                //get Unique categories from data
+                const uniqueCategories = [...new Set(data.map(p => p.category))];
+                
+                // Pad with extra categories if we have fewer than 4
+                const displayCategories = [...uniqueCategories];
+                for(const cat of ALL_CATEGORIES){
+                    if(displayCategories.length >= 4) break;
+                    if(!displayCategories.includes(cat)){
+                        displayCategories.push(cat);
+                    }
+                }
+                setCategories(displayCategories);
+            })
+            .catch(err => console.error('Error fetching professionals: ', err));
+    }, []);
 
     return(
         <div className="sara-home">
@@ -17,19 +47,14 @@ export default function Home (){
                 <h2 className="text-2xl">Top Categories</h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4">
-                    <button className="sara-category-button">
-                        <h3>Professors</h3>
-                    </button>
-                    <button className="sara-category-button">
-                        <h3>Doctors</h3>
-                    </button>
-                    <button className="sara-category-button">
-                        <h3>Therapists</h3>
-                    </button>
-                    <button className="sara-category-button">
-                        <h3>Psychiatrists</h3>
-                    </button>
-                
+                    {categories.map((category) => (
+                        <Link
+                            key={category}
+                            to={`/search?category=${category}`}
+                            className="sara-category-button">
+                            <h3>{category}</h3>
+                        </Link>
+                    ))}
                 </div>
             </div>
 
@@ -37,40 +62,21 @@ export default function Home (){
                 <h2 className="text-2xl">Top-Rated Professionals</h2>
 
                 <div className="flex flex-col gap-4 mt-4">
-
-                    <button className="sara-prof-button">
-                        <div>
-                            <p className="text-left text-white font-bold">Dr. Kim Moore</p>
-                            <p className="text-left text-white">Doctor</p>
-                        </div>
-                        <div className="text-right">
-                            <p className="text-white font-bold">4.8 Rating</p>
-                            <p className="text-white">127 Reviews</p>
-                        </div>
-                    </button>
-
-                    <button className="sara-prof-button">
-                        <div>
-                            <p className="text-left text-white font-bold">Dr. Janna McMaster</p>
-                            <p className="text-left text-white">Psychiatrist</p>
-                        </div>
-                        <div className="text-right">
-                            <p className="text-white font-bold">4.5 Rating</p>
-                            <p className="text-white">108 Reviews</p>
-                        </div>
-                    </button>
-
-                    <button className="sara-prof-button">
-                        <div>
-                            <p className="text-left text-white font-bold">Dr. Jacob Theriault </p>
-                            <p className="text-left text-white">Therapist</p>
-                        </div>
-                        <div className="text-right">
-                            <p className="text-white font-bold">4.4 Rating</p>
-                            <p className="text-white">82 Reviews</p>
-                        </div>
-                    </button>
-
+                    {topProfessionals.map((pro) => (
+                        <Link
+                            key={pro.id}
+                            to={`/professional/${pro.id}`}
+                            className="sara-prof-button">
+                            <div>
+                                <p className="text-left text-white font-bold">{pro.name}</p>
+                                <p className="text-left text-white">{pro.category}</p>
+                            </div>
+                            <div>
+                                <p className="text-white font-bold">{pro.avgRating} Rating</p>
+                                <p className="text-white">{pro.location}</p>
+                            </div>
+                            </Link>
+                    ))}
                 </div>
             </div>
 
@@ -79,7 +85,7 @@ export default function Home (){
                 <div className="rounded-xl bg-teal-700 w-full shadow-lg shadow-black/20">
                 <div className="grid grid-cols-1 sm:grid-cols-3 mt-4">
                     <div className="p-6 rounded-xl">
-                        <img src="/icons/search.png" alt="search" className="mx-auto mb-3 h-12"/>
+                        <img src="/icons/white-search.png" alt="search" className="mx-auto mb-3 h-12"/>
                         <p className="text-white font-bold text-lg">Search</p>
                         <p className="text-white">Find professionals in your field of interest</p>
                     </div>

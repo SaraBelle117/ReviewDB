@@ -49,17 +49,20 @@ export default function AuthCard() {
             setAuthMode('login');
             setPassword(''); // Clear sensitive fields
         } else {
-            // SUCCESSFUL LOGIN: Save data and redirect
+            // SUCCESSFUL LOGIN: Clear old fields, save data and redirect
+            localStorage.clear();
+
             localStorage.setItem('userRole', data.role);
             localStorage.setItem('userId', data.user.id);
             localStorage.setItem('userName', data.user.name);
+            localStorage.setItem('userPicture', data.user.picture || '');
             
             alert(`Welcome ${data.user.name}!`);
             
             if (data.role === 'admin') {
-                navigate('/'); // Or /admin-dashboard
+                navigate('/admin'); // Go to admin's dashboard
             } else {
-                navigate('/user'); // Go to Professional Details page
+                navigate('/user'); // Go to user's dashboard
             }
         }
       } else {
