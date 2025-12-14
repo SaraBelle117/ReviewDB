@@ -68,7 +68,7 @@ The React frontend communicates with the Express backend through RESTful API cal
 **Example: Fetching professionals on the Browse page**
 ```jsx
 useEffect(() => {
-  fetch('http://localhost:3001/api/professionals')
+  fetch('http://localhost:5001/api/professionals')
     .then(res => res.json())
     .then(data => setProfessionals(data))
     .catch(err => setError('Failed to load professionals'));
@@ -163,7 +163,7 @@ React hooks manage application state throughout the app:
 
 | Team Member | Features (Frontend + Backend) |
 |-------------|-------------------------------|
-| **Sara Theriault** | Home/Landing Page, Browse/Search Page (with filtering), User Dashboard, Admin Dashboard, Auto-Tag Generator AI Feature |
+| **Sara Theriault** | Home/Landing Page, Browse/Search Page (with filtering), User Dashboard, Admin Dashboard |
 | **Griffin Volquartsen** | Login/Signup Page, Professional Details Page, Reviews Page, AI Review Summarization Feature |
 
 ---
