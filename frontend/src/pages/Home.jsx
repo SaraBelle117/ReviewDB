@@ -42,8 +42,9 @@ export default function Home (){
                 const padded = [...uniqueCategories];
                 for(const cat of allCategories){
                     if(padded.length >= 4) break;
-                    if(!padded.includes(cat)){
-                        padded.push(cat);
+                    const catName = typeof cat === 'object' ? cat.name : cat;
+                    if(!padded.includes(catName)){
+                        padded.push(catName);
                     }
                 }
                 setDisplayCategories(padded);
