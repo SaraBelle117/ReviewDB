@@ -142,6 +142,21 @@ app.get('/api/users/:id/reviews', async (req, res) => {
     }
 });
 
+// LIST (GET) - Get user's requested professionals
+app.get('/api/users/:id/requests', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [requests] = await db.query(
+            'SELECT * FROM professional_requests WHERE requestedBy = ? ORDER BY createdAt DESC',
+            [id]
+        );
+        res.json(requests);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to fetch requests' });
+    }
+});
+
 // DELETE (DELETE) - Delete user (ADMIN ONLY)
 app.delete('/api/users/:id', async (req, res) => {
     const { id } = req.params;
@@ -162,6 +177,17 @@ app.delete('/api/users/:id', async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Failed to delete user' });
+    }
+});
+
+// LIST (GET) - Get all categories
+app.get('/api/categories', async (req, res) => {
+    try {
+        const [categories] = await db.query('SELECT * FROM categories ORDER BY name');
+        res.json(categories);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to fetch categories' });
     }
 });
 
@@ -244,6 +270,26 @@ app.get('/api/professional-requests', async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Failed to fetch requests' });
+    }
+});
+
+// CREATE (POST) - Create a new professional request 
+app.post('/api/professional-requests', async (req, res) => {
+    const { name, category, location, reason, requestedBy } = req.body;
+    
+    if (!name || !category) {
+        return res.status(400).json({ message: 'Name and category are required' });
+    }
+    
+    try {
+        const [result] = await db.query(
+            'INSERT INTO professional_requests (name, category, location, reason, requestedBy) VALUES (?, ?, ?, ?, ?)',
+            [name, category, location || null, reason || null, requestedBy || null]
+        );
+        res.json({ success: true, id: result.insertId });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to create request' });
     }
 });
 

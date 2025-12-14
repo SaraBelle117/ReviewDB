@@ -2,9 +2,11 @@
 import {useState, useEffect} from 'react';
 import {X, Check, XCircle} from 'lucide-react';
 import {Link} from 'react-router-dom';
+import { useCategories } from '../context/CategoriesContext';
 
 
 export default function AdminDashboard(){
+    const { categories: allCategories = [], loading: categoriesLoading } = useCategories();
     const [professionals, setProfessionals] = useState([]);
     const [users, setUsers] = useState([]);
     const [requests, setRequests] = useState([]);
@@ -289,37 +291,40 @@ export default function AdminDashboard(){
                             className="w-full pl-10 pr-3 py-2 bg-white border rounded-xl" />
                     </div>
 
-                    {filteredProfessionals.length === 0 ? (
-                        <p className="text-gray-500">No professionals found.</p>
-                    ) : (
-                        <div className="space-y-2">
-                            {filteredProfessionals.map((pro) => (
-                                <div 
-                                    key={pro.id} 
-                                    onClick={() => handleSelectProfessional(pro)}
-                                    className="bg-white p-4 rounded-lg shadow flex justify-between items-center cursor-pointer hover:shadow-md transition">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative group">
-                                            <Link to={`/professional/${pro.id}`} onClick={(e) => e.stopPropagation()}>
-                                                <img
-                                                    src={pro.picture || "/icons/default-prof-avatar.png"}
-                                                    alt={pro.name}
-                                                    className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition" />
-                                                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                                                    View Profile
-                                                </span>
-                                            </Link>
+                    {/* Scrollable wrapper*/}
+                    <div className="max-h-[400px] scrollbar-subtle overflow-y-auto space-y-2">
+                        {filteredProfessionals.length === 0 ? (
+                            <p className="text-gray-500">No professionals found.</p>
+                        ) : (
+                            <div className="space-y-2">
+                                {filteredProfessionals.map((pro) => (
+                                    <div 
+                                        key={pro.id} 
+                                        onClick={() => handleSelectProfessional(pro)}
+                                        className="bg-white p-4 rounded-lg shadow flex justify-between items-center cursor-pointer hover:shadow-md transition">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative group">
+                                                <Link to={`/professional/${pro.id}`} onClick={(e) => e.stopPropagation()}>
+                                                    <img
+                                                        src={pro.picture || "/icons/default-prof-avatar.png"}
+                                                        alt={pro.name}
+                                                        className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition" />
+                                                    <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                                                        View Profile
+                                                    </span>
+                                                </Link>
+                                            </div>
+                                            <div>
+                                                <p className="font-semibold">{pro.name}</p>
+                                                <p className="text-sm text-gray-500">{pro.category} • {pro.location}</p>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p className="font-semibold">{pro.name}</p>
-                                            <p className="text-sm text-gray-500">{pro.category} • {pro.location}</p>
-                                        </div>
+                                        <p className="text-sm text-emerald-600">Manage →</p>
                                     </div>
-                                    <p className="text-sm text-emerald-600">Manage →</p>
-                                </div>
-                            ))}
-                        </div>
-                    )}
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </section>
 
                 {/* USERS SECTION */}
@@ -336,37 +341,40 @@ export default function AdminDashboard(){
                             className="w-full pl-10 pr-3 py-2 bg-white border rounded-xl" />
                     </div>
 
-                    {filteredUsers.length === 0 ? (
-                        <p className="text-gray-500">No users found.</p>
-                    ) : (
-                        <div className="space-y-2">
-                            {filteredUsers.map((user) => (
-                                <div 
-                                    key={user.id} 
-                                    onClick={() => handleSelectUser(user)}
-                                    className="bg-white p-4 rounded-lg shadow flex justify-between items-center cursor-pointer hover:shadow-md transition">
-                                    <div className="flex items-center gap-4">
-                                        <div className="relative group">
-                                            <Link to={`/user/${user.id}`} onClick={(e) => e.stopPropagation()}>
-                                                <img
-                                                    src={user.picture || "/icons/default-avatar.png"}
-                                                    alt={user.username}
-                                                    className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition" />
-                                                <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                                                    View Profile
-                                                </span>
-                                            </Link>
+                    {/* Scrollable Wrapper */}
+                        <div className="max-h-[400px] overflow-y-auto scrollbar-subtle space-y-2">
+                        {filteredUsers.length === 0 ? (
+                            <p className="text-gray-500">No users found.</p>
+                        ) : (
+                            <div className="space-y-2">
+                                {filteredUsers.map((user) => (
+                                    <div 
+                                        key={user.id} 
+                                        onClick={() => handleSelectUser(user)}
+                                        className="bg-white p-4 rounded-lg shadow flex justify-between items-center cursor-pointer hover:shadow-md transition">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative group">
+                                                <Link to={`/user/${user.id}`} onClick={(e) => e.stopPropagation()}>
+                                                    <img
+                                                        src={user.picture || "/icons/default-avatar.png"}
+                                                        alt={user.username}
+                                                        className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition" />
+                                                    <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                                                        View Profile
+                                                    </span>
+                                                </Link>
+                                            </div>
+                                            <div>
+                                                <p className="font-semibold">{user.username}</p>
+                                                <p className="text-sm text-gray-500">{user.email}</p>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p className="font-semibold">{user.username}</p>
-                                            <p className="text-sm text-gray-500">{user.email}</p>
-                                        </div>
+                                        <p className="text-sm text-emerald-600">Manage →</p>
                                     </div>
-                                    <p className="text-sm text-emerald-600">Manage →</p>
-                                </div>
-                            ))}
-                        </div>
-                    )}
+                                ))}
+                            </div>
+                        )}
+                    </div>
                 </section>
             </main>
 
@@ -423,12 +431,9 @@ export default function AdminDashboard(){
                                     value={editCategory}
                                     onChange={(e) => setEditCategory(e.target.value)}
                                     className="w-full px-3 py-2 border rounded-xl bg-white text-gray-800">
-                                    <option value="">Select category...</option>
-                                    <option value="Professor">Professor</option>
-                                    <option value="Doctor">Doctor</option>
-                                    <option value="Therapist">Therapist</option>
-                                    <option value="Tutor">Tutor</option>
-                                    <option value="Technician">Technician</option>
+                                    {!categoriesLoading && allCategories.map(c => (
+                                    <option key={c.id} value={c.name}>{c.name}</option>
+                                    ))}
                                 </select>
                             ) : (
                                 <p className="text-gray-700">{selectedProfessional.category}</p>
@@ -554,12 +559,9 @@ export default function AdminDashboard(){
                                     value={newProfessional.category}
                                     onChange={(e) => setNewProfessional({...newProfessional, category: e.target.value})}
                                     className="w-full px-3 py-2 border bg-white rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                                    <option value="">Select category...</option>
-                                    <option value="Professor">Professor</option>
-                                    <option value="Doctor">Doctor</option>
-                                    <option value="Therapist">Therapist</option>
-                                    <option value="Tutor">Tutor</option>
-                                    <option value="Technician">Technician</option>
+                                    {!categoriesLoading && allCategories.map(c => (
+                                    <option key={c.id} value={c.name}>{c.name}</option>
+                                    ))}
                                 </select>
                             </div>
                             <div>

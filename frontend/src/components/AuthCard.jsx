@@ -60,9 +60,9 @@ export default function AuthCard() {
             alert(`Welcome ${data.user.name}!`);
             
             if (data.role === 'admin') {
-                navigate('/admin'); // Go to admin's dashboard
+                window.location.href = '/admin'; // Go to admin's dashboard
             } else {
-                navigate('/user'); // Go to user's dashboard
+                window.location.href = '/user'; // Go to user's dashboard
             }
         }
       } else {

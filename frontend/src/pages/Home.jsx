@@ -1,11 +1,30 @@
 //Home.jsx by Sara Theriault
-import {useState, useEffect} from 'react';
-import {Link} from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Star } from 'lucide-react';
+import { useCategories } from '../context/CategoriesContext';
+
+
+function RatingStars({rating}){
+    const rounded = Math.round(rating);
+
+    return(
+        <div className="flex items-center gap-1">
+            {[1, 2, 3, 4, 5].map((i) => (
+                <Star 
+                    key={i}
+                    size={20}
+                    className={i <= rounded ? "text-yellow-400 fill-current" : "text-gray-300"} 
+                />
+            ))}
+        </div>
+    );
+}
 
 export default function Home (){
-    const ALL_CATEGORIES = ['Professor', 'Doctor', 'Therapist', 'Tutor', 'Technician', 'Massage Therapist', 'Chiropractor'];
+    const { categories: allCategories, loading: categoriesLoading } = useCategories();
+    const [displayCategories, setDisplayCategories] = useState([]);
     const [topProfessionals, setTopProfessionals] = useState([]);
-    const [categories, setCategories] = useState(['Professors', 'Doctors', 'Therapists', 'Psychiatrists']);
 
     useEffect(() => {
         // Fetch professionals get top rated
@@ -20,14 +39,14 @@ export default function Home (){
                 const uniqueCategories = [...new Set(data.map(p => p.category))];
                 
                 // Pad with extra categories if we have fewer than 4
-                const displayCategories = [...uniqueCategories];
-                for(const cat of ALL_CATEGORIES){
-                    if(displayCategories.length >= 4) break;
-                    if(!displayCategories.includes(cat)){
-                        displayCategories.push(cat);
+                const padded = [...uniqueCategories];
+                for(const cat of allCategories){
+                    if(padded.length >= 4) break;
+                    if(!padded.includes(cat)){
+                        padded.push(cat);
                     }
                 }
-                setCategories(displayCategories);
+                setDisplayCategories(padded);
             })
             .catch(err => console.error('Error fetching professionals: ', err));
     }, []);
@@ -47,7 +66,7 @@ export default function Home (){
                 <h2 className="text-2xl">Top Categories</h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4">
-                    {categories.map((category) => (
+                    {displayCategories.map((category) => (
                         <Link
                             key={category}
                             to={`/search?category=${category}`}
@@ -67,15 +86,24 @@ export default function Home (){
                             key={pro.id}
                             to={`/professional/${pro.id}`}
                             className="sara-prof-button">
+                                <div className="flex items-center gap-4">
+                                    <img
+                                        src={pro.picture || "/icons/default-prof-avatar.png"}
+                                        alt={pro.name}
+                                        className="w-12 h-12 rounded-full object-cover" />
                             <div>
                                 <p className="text-left text-white font-bold">{pro.name}</p>
                                 <p className="text-left text-white">{pro.category}</p>
                             </div>
-                            <div>
-                                <p className="text-white font-bold">{pro.avgRating} Rating</p>
+                                </div>
+                            <div className="mt-2">
+                                <div className="flex items-center gap-2">
+                                    <RatingStars rating={pro.avgRating} />
+                                    <span className="text-sm text-white">({pro.avgRating})</span>
+                                </div>
                                 <p className="text-white">{pro.location}</p>
                             </div>
-                            </Link>
+                        </Link>
                     ))}
                 </div>
             </div>
