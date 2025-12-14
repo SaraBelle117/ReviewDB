@@ -1,18 +1,10 @@
 //Browser.jsx by Sara Theriault
 import { useState, useEffect } from "react";
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Star } from 'lucide-react';
+import { useCategories } from '../context/CategoriesContext';
 import searchIcon from "/icons/search.png";
 import filterIcon from "/icons/filter.png";
-
-const CATEGORIES = [
-    "All Categories",
-    "Professor",
-    "Doctor",
-    "Therapist",
-    "Tutor",
-    "Technician"
-];
 
 function RatingStars({rating}){
     const rounded = Math.round(rating);
@@ -32,7 +24,7 @@ function RatingStars({rating}){
 
 function SearchHeader({search, onSearchChange, onFiltersClick}){
     return(
-        <div className="flex items-center gap-5 rounded-2xl shadow-sm px-4 py-3 bg-emerald-500">
+        <div className="flex items-center gap-5 rounded-2xl shadow-lg shadow-black/20 px-4 py-3 bg-emerald-500">
             <div className="relative flex-1">
                 <img 
                     src={searchIcon}
@@ -64,7 +56,7 @@ function ProfessionalCard({professional}) {
     return (
         <Link
             to={`/professional/${professional.id}`}
-            className="rounded-xl bg-white shadow-md p-4 hover:shadow-lg transition-shadow">
+            className="rounded-xl bg-white shadow-lg p-4 hover:shadow-lg transition-shadow">
             <div className="flex items-center gap-3 mb-2">
                 <img 
                     src={professional.picture || "/icons/default-prof-avatar.png"} 
@@ -91,6 +83,8 @@ function ProfessionalCard({professional}) {
 }
 
 export default function Browser () {
+    const locationHook = useLocation();
+    const { categories: allCategories = [], loading: categoriesLoading } = useCategories();
     const [search, setSearch] = useState("");
     const [showFilters, setShowFilters] = useState(false);
     const [minRating, setMinRating] = useState(0);
@@ -102,6 +96,13 @@ export default function Browser () {
     const [error, setError] = useState(null);
 
     useEffect(() => {
+        // Parse category from URL
+        const params = new URLSearchParams(locationHook.search);
+        const categoryFromQuery = params.get('category');
+        if (categoryFromQuery) {
+            setCategory(categoryFromQuery);
+        }
+        // Fetch professional details
         fetch('http://localhost:5001/api/professionals')
             .then((res) => {
                 if(!res.ok) throw new Error('Failed to fetch');
@@ -115,7 +116,7 @@ export default function Browser () {
                 setError(err.message);
                 setLoading(false);
             });
-    }, []);
+    }, [locationHook.search]);
 
     const filteredProfessionals = professionals.filter((p) => {
         const matchesSearch = p.name.toLowerCase().includes(search.toLowerCase());
@@ -140,11 +141,11 @@ export default function Browser () {
                 onFiltersClick={() => setShowFilters((prev) => !prev)}
                 />
 
-                <hr className="mt-4 border-teal-900/70 " />
+                <hr className="mt-4 border-teal-900/70" />
 
                 {showFilters && (
                     <>
-                    <div className="mt-4 rounded-xl bg-teal-900 px-4 py-4">
+                    <div className="mt-4 rounded-xl bg-teal-700 px-4 py-4 shadow-lg shadow-black/20">
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                             {/* Category filter */}
                             <div>
@@ -153,12 +154,13 @@ export default function Browser () {
                                     value={category}
                                     onChange={(e) => setCategory(e.target.value)}
                                     className="w-full rounded-xl bg-white pl-3 pr-3 py-2">
-                                        {CATEGORIES.map((c) => (
-                                            <option key={c} value={c}>
-                                                {c}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        {!categoriesLoading && allCategories.length > 0 ? (
+                                            allCategories.map((c) => (
+                                            <option key={c.id} value={c.name}>{c.name}</option>
+                                        ))
+                                        ) : (<option disabled>Loading categories... </option>
+                                        )}
+                                </select>
                             </div>
                             {/* Location filter */}
                             <div>
@@ -208,7 +210,7 @@ export default function Browser () {
 
                     {!loading && !error && (
                         <>
-                        <p className="text-med p-2 text-emerald-300">
+                        <p className="text-med p-2 text-emerald-600">
                             Showing {filteredProfessionals.length} result{filteredProfessionals.length !== 1 ? 's' : ''}
                         </p>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

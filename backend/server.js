@@ -36,14 +36,7 @@ const db = mysql.createPool({
     database: process.env.DB_NAME
 });
 
-// Get all users (temporary mock)
-app.get('/api/users', (req, res) => {
-    const mockUsers = [
-        {id: 1, name: 'Sara', email: 'sara.belle.theriault@gmail.com'},
-        {id: 2, name: 'Alan', email: 'alanmoore@gmail.com'}
-    ];
-    res.json(mockUsers);
-});
+/* USER ENDPOINTS */
 
 // Login Endpoint
 app.post('/auth/login', async (req, res) => {
@@ -68,39 +61,16 @@ app.post('/auth/login', async (req, res) => {
   }
 });
 
-// LIST (GET) - Get all professionals
-app.get('/api/professionals', async (req, res) => {
+// LIST (GET) - Get all users
+app.get('/api/users', async (req, res) => {
     try {
-        const [results] = await db.query('SELECT * FROM professionals');
-        res.json(results);
+        const [users] = await db.query(
+            'SELECT id, username, email, picture, createdAt FROM users WHERE role = "user"'
+        );
+        res.json(users);
     } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// READ (GET) - Get user by ID
-app.get('/api/users/:id', async (req, res) => {
-    const userId = req.params.id;
-    try {
-        const [results] = await db.query('SELECT id, username, email, role, bio, picture, createdAt FROM users WHERE id = ?', [userId]);
-        if (results.length === 0) return res.status(404).json({ error: 'User not found' });
-        res.json(results[0]);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
-// LIST (GET) - Get user's saved professionals
-app.get('/api/users/:id/saved', async (req, res) => {
-    const userId = req.params.id;
-    try {
-        const [results] = await db.query(`
-            SELECT p.* FROM professionals p
-            JOIN saved_professionals sp ON p.id = sp.profId
-            WHERE sp.userId = ?`, [userId]);
-        res.json(results);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+        console.error(err);
+        res.status(500).json({ message: 'Failed to fetch users' });
     }
 });
 
@@ -130,6 +100,31 @@ app.post('/api/upload', upload.single('image'), (req, res) => {
   res.json({ success: true, url: imageUrl });
 });
 
+// READ (GET) - Get user by ID
+app.get('/api/users/:id', async (req, res) => {
+    const userId = req.params.id;
+    try {
+        const [results] = await db.query('SELECT id, username, email, role, bio, picture, createdAt FROM users WHERE id = ?', [userId]);
+        if (results.length === 0) return res.status(404).json({ error: 'User not found' });
+        res.json(results[0]);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// LIST (GET) - Get user's saved professionals
+app.get('/api/users/:id/saved', async (req, res) => {
+    const userId = req.params.id;
+    try {
+        const [results] = await db.query(`
+            SELECT p.* FROM professionals p
+            JOIN saved_professionals sp ON p.id = sp.profId
+            WHERE sp.userId = ?`, [userId]);
+        res.json(results);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
 
 // LIST (GET) - Get user's reviews
 app.get('/api/users/:id/reviews', async (req, res) => {
@@ -144,6 +139,178 @@ app.get('/api/users/:id/reviews', async (req, res) => {
         res.json(results);
     } catch (err) {
         res.status(500).json({ error: err.message });
+    }
+});
+
+// LIST (GET) - Get user's requested professionals
+app.get('/api/users/:id/requests', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const [requests] = await db.query(
+            'SELECT * FROM professional_requests WHERE requestedBy = ? ORDER BY createdAt DESC',
+            [id]
+        );
+        res.json(requests);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to fetch requests' });
+    }
+});
+
+// DELETE (DELETE) - Delete user (ADMIN ONLY)
+app.delete('/api/users/:id', async (req, res) => {
+    const { id } = req.params;
+    
+    try {
+        // Delete their reviews
+        await db.query('DELETE FROM reviews WHERE userId = ?', [id]);
+        
+        // Delete their saved professionals
+        await db.query('DELETE FROM saved_professionals WHERE userId = ?', [id]);
+        
+        // Keep their professional requests (requestedBy will become NULL due to ON DELETE SET NULL)
+        
+        // Delete the user
+        await db.query('DELETE FROM users WHERE id = ?', [id]);
+        
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to delete user' });
+    }
+});
+
+// LIST (GET) - Get all categories
+app.get('/api/categories', async (req, res) => {
+    try {
+        const [categories] = await db.query('SELECT * FROM categories ORDER BY name');
+        res.json(categories);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to fetch categories' });
+    }
+});
+
+// LIST (GET) - Get all professionals
+app.get('/api/professionals', async (req, res) => {
+    try {
+        const [results] = await db.query('SELECT * FROM professionals');
+        res.json(results);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// CREATE (POST) - Create new professional (ADMIN ONLY)
+app.post('/api/professionals', async (req, res) => {
+        const { name, category, location } = req.body;
+    
+    if (!name || !category) {
+        return res.status(400).json({ message: 'Name and category are required' });
+    }
+    
+    try {
+        const [result] = await db.query(
+            'INSERT INTO professionals (name, category, location) VALUES (?, ?, ?)',
+            [name, category, location || null]
+        );
+        res.json({ success: true, id: result.insertId });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to create professional' });
+    }
+});
+
+// UPDATE (PUT) - Update professional (ADMIN ONLY)
+app.put('/api/professionals/:id', async (req, res) => {
+    const { id } = req.params;
+    const { name, category, location, picture } = req.body;
+    
+    try {
+        await db.query(
+            'UPDATE professionals SET name = ?, category = ?, location = ?, picture = ? WHERE id = ?',
+            [name, category, location, picture, id]
+        );
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to update professional' });
+    }
+});
+
+// DELETE (DELETE) - Delete professional
+app.delete('/api/professionals/:id', async (req, res) => {
+    const { id } = req.params;
+    
+    try {
+        // Delete related records first
+        await db.query('DELETE FROM reviews WHERE profId = ?', [id]);
+        await db.query('DELETE FROM saved_professionals WHERE profId = ?', [id]);
+        
+        // Now delete the professional
+        await db.query('DELETE FROM professionals WHERE id = ?', [id]);
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to delete professional' });
+    }
+});
+
+
+// LIST (GET) - Get all requests
+app.get('/api/professional-requests', async (req, res) => {
+    try {
+        const [requests] = await db.query(
+            `SELECT pr.*, u.username as requestedByName 
+             FROM professional_requests pr 
+             LEFT JOIN users u ON pr.requestedBy = u.id 
+             ORDER BY pr.createdAt DESC`
+        );
+        res.json(requests);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to fetch requests' });
+    }
+});
+
+// CREATE (POST) - Create a new professional request 
+app.post('/api/professional-requests', async (req, res) => {
+    const { name, category, location, reason, requestedBy } = req.body;
+    
+    if (!name || !category) {
+        return res.status(400).json({ message: 'Name and category are required' });
+    }
+    
+    try {
+        const [result] = await db.query(
+            'INSERT INTO professional_requests (name, category, location, reason, requestedBy) VALUES (?, ?, ?, ?, ?)',
+            [name, category, location || null, reason || null, requestedBy || null]
+        );
+        res.json({ success: true, id: result.insertId });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to create request' });
+    }
+});
+
+// UPDATE (PUT) - Update request status (ADMIN ONLY)
+app.put('/api/professional-requests/:id', async (req, res) => {
+    const { id } = req.params;
+    const { status } = req.body;
+    
+    if (!['pending', 'approved', 'rejected'].includes(status)) {
+        return res.status(400).json({ message: 'Invalid status' });
+    }
+    
+    try {
+        await db.query(
+            'UPDATE professional_requests SET status = ? WHERE id = ?',
+            [status, id]
+        );
+        res.json({ success: true });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to update request' });
     }
 });
 
