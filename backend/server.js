@@ -2,8 +2,12 @@ require('dotenv').config();
 const mysql = require('mysql2/promise');
 const express = require('express');
 const cors = require('cors');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 const app = express();
 const PORT = process.env.PORT || 5001;
+
+// Initialize Gemini AI
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const multer = require('multer');
 const path = require('path');
@@ -383,21 +387,171 @@ app.get('/api/professionals/:id', async (req, res) => {
 // Post a Review
 app.post('/api/reviews', async (req, res) => {
   const { user_id, professional_id, rating, comment } = req.body;
+  
+  console.log('Received review submission:', { user_id, professional_id, rating, comment });
 
   if (!user_id || !professional_id || !rating) {
+    console.log('Missing required fields');
     return res.status(400).json({ error: "Missing required fields" });
   }
 
   try {
+    console.log('Attempting to insert review into database...');
     const [result] = await db.query(
-      'INSERT INTO reviews (user_id, professional_id, rating, comment) VALUES (?, ?, ?, ?)',
+      'INSERT INTO reviews (userId, profId, rating, comment) VALUES (?, ?, ?, ?)',
       [user_id, professional_id, rating, comment]
     );
     
+    console.log('Review inserted successfully:', result.insertId);
     res.json({ success: true, message: "Review added!", reviewId: result.insertId });
   } catch (err) {
+    console.error("Database error details:", err.message);
+    console.error("Full error:", err);
+    res.status(500).json({ error: 'Failed to post review: ' + err.message });
+  }
+});
+
+// Update a Review
+app.put('/api/reviews/:id', async (req, res) => {
+  const { id } = req.params;
+  const { rating, comment, user_id } = req.body;
+
+  if (!rating) {
+    return res.status(400).json({ error: "Rating is required" });
+  }
+
+  try {
+    // Verify the review belongs to the user
+    const [review] = await db.query('SELECT userId FROM reviews WHERE id = ?', [id]);
+    if (review.length === 0) {
+      return res.status(404).json({ error: 'Review not found' });
+    }
+    if (review[0].userId !== user_id) {
+      return res.status(403).json({ error: 'Unauthorized to edit this review' });
+    }
+
+    await db.query(
+      'UPDATE reviews SET rating = ?, comment = ? WHERE id = ?',
+      [rating, comment, id]
+    );
+    
+    res.json({ success: true, message: "Review updated!" });
+  } catch (err) {
     console.error("Database error:", err);
-    res.status(500).json({ error: 'Failed to post review' });
+    res.status(500).json({ error: 'Failed to update review' });
+  }
+});
+
+// List available Gemini models (diagnostic endpoint)
+app.get('/api/gemini/list-models', async (req, res) => {
+  try {
+    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here') {
+      return res.status(400).json({ error: 'Gemini API key not configured' });
+    }
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${process.env.GEMINI_API_KEY}`
+    );
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return res.status(response.status).json({ 
+        error: 'Failed to list models', 
+        details: errorText,
+        status: response.status 
+      });
+    }
+
+    const data = await response.json();
+    const models = data.models || [];
+    const generateContentModels = models
+      .filter(m => m.supportedGenerationMethods?.includes('generateContent'))
+      .map(m => ({
+        name: m.name,
+        displayName: m.displayName,
+        description: m.description
+      }));
+
+    res.json({ 
+      totalModels: models.length,
+      generateContentModels,
+      allModels: models.map(m => m.name)
+    });
+  } catch (error) {
+    console.error('Error listing models:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Generate AI Summary for Professional
+app.get('/api/professionals/:id/generate-summary', async (req, res) => {
+  const { id } = req.params;
+  console.log('Generate summary endpoint called for professional:', id);
+
+  try {
+    // Fetch all reviews for this professional
+    const [reviews] = await db.query(
+      'SELECT rating, comment FROM reviews WHERE profId = ?',
+      [id]
+    );
+
+    if (reviews.length === 0) {
+      const summary = 'No reviews yet. Be the first to share your experience!';
+      await db.query('UPDATE professionals SET sentimentSummary = ? WHERE id = ?', [summary, id]);
+      return res.json({ summary });
+    }
+
+    // Generate AI summary using Gemini
+    const reviewsText = reviews.map((r, i) => 
+      `Review ${i + 1} (${r.rating}/5 stars): ${r.comment}`
+    ).join('\n');
+
+    const prompt = `Analyze these customer reviews for a professional and provide a concise 2-3 sentence sentiment summary. Focus on overall consensus, key strengths, and notable patterns. Be professional and balanced.\n\nReviews:\n${reviewsText}`;
+
+    console.log('Generating AI summary with Gemini...');
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+    const summary = response.text();
+    console.log('✓ AI summary generated successfully');
+
+    // Update the database
+    await db.query(
+      'UPDATE professionals SET sentimentSummary = ? WHERE id = ?',
+      [summary, id]
+    );
+
+    res.json({ summary });
+  } catch (err) {
+    console.error('Error generating summary:', err);
+    res.status(500).json({ error: 'Failed to generate summary', details: err.message });
+  }
+});
+
+// Delete a Review
+app.delete('/api/reviews/:id', async (req, res) => {
+  const { id } = req.params;
+  const user_id = req.query.user_id || req.body.user_id;
+
+  if (!user_id) {
+    return res.status(400).json({ error: 'User ID is required' });
+  }
+
+  try {
+    // Verify the review belongs to the user
+    const [review] = await db.query('SELECT userId FROM reviews WHERE id = ?', [id]);
+    if (review.length === 0) {
+      return res.status(404).json({ error: 'Review not found' });
+    }
+    if (review[0].userId !== parseInt(user_id)) {
+      return res.status(403).json({ error: 'Unauthorized to delete this review' });
+    }
+
+    await db.query('DELETE FROM reviews WHERE id = ?', [id]);
+    res.json({ success: true, message: "Review deleted!" });
+  } catch (err) {
+    console.error("Database error:", err);
+    res.status(500).json({ error: 'Failed to delete review' });
   }
 });
 
