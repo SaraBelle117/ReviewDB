@@ -383,7 +383,7 @@ export default function AdminDashboard(){
 
             {/* PROFESSIONAL SIDEBAR */}
             {selectedProfessional && (
-                <aside className="w-80 bg-white/90 backdrop-blur-md border-l p-6 flex flex-col items-center">
+                <aside className="w-80 sticky top-0 h-screen overflow-y-auto bg-white/90 backdrop-blur-md border-l p-6 flex flex-col items-center">
                     <button 
                         onClick={() => setSelectedProfessional(null)}
                         className="self-end text-gray-400 hover:text-gray-600 mb-4">
@@ -393,10 +393,13 @@ export default function AdminDashboard(){
                     <div className={`relative ${isEditingProfessional ? 'cursor-pointer group' : ''}`} 
                          onClick={() => isEditingProfessional && document.getElementById('profPicInput').click()}>
                         <Link to={`/professional/${selectedProfessional.id}`} className={isEditingProfessional ? 'pointer-events-none' : ''}>
-                            <img
-                                src={isEditingProfessional && editPicture ? editPicture : (selectedProfessional.picture || "/icons/default-prof-avatar.png")}
-                                alt={selectedProfessional.name}
-                                className={`w-32 h-32 rounded-full object-cover ${isEditingProfessional ? 'group-hover:opacity-70 transition' : 'hover:opacity-80 transition'}`} />
+                            <Avatar 
+                                name={selectedProfessional.name} 
+                                picture={isEditingProfessional ? editPicture : selectedProfessional.picture} 
+                                size="lg" 
+                                type="professional"
+                                className={isEditingProfessional ? 'group-hover:opacity-70 transition' : 'hover:opacity-80 transition'}
+                            />
                             {!isEditingProfessional && (
                                 <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                                     View Profile
@@ -500,7 +503,7 @@ export default function AdminDashboard(){
 
             {/* USER SIDEBAR */}
             {selectedUser && (
-                <aside className="w-80 bg-white/90 backdrop-blur-md border-l p-6 flex flex-col items-center">
+                <aside className="w-80 sticky top-0 h-screen overflow-y-auto bg-white/90 backdrop-blur-md border-l p-6 flex flex-col items-center">
                     <button 
                         onClick={() => setSelectedUser(null)}
                         className="self-end text-gray-400 hover:text-gray-600 mb-4">
@@ -509,10 +512,7 @@ export default function AdminDashboard(){
                     
                     <div className="relative group">
                         <Link to={`/user/${selectedUser.id}`}>
-                            <img
-                                src={selectedUser.picture || "/icons/default-avatar.png"}
-                                alt={selectedUser.username}
-                                className="w-32 h-32 rounded-full object-cover hover:opacity-80 transition" />
+                            <Avatar name={selectedUser.username} picture={selectedUser.picture} size="lg" />
                             <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                                 View Profile
                             </span>
