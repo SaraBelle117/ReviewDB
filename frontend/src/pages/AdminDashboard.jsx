@@ -3,6 +3,7 @@ import {useState, useEffect} from 'react';
 import {X, Check, XCircle} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import { useCategories } from '../context/CategoriesContext';
+import Avatar from '../components/Avatar';
 
 
 export default function AdminDashboard(){
@@ -276,7 +277,7 @@ export default function AdminDashboard(){
                         <h2 className="text-xl font-bold">Professionals</h2>
                         <button
                             onClick={() => setShowAddModal(true)}
-                            className="bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition">
+                            className="bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-60 font-bold transition">
                             + Add Professional
                         </button>
                     </div>
@@ -305,10 +306,15 @@ export default function AdminDashboard(){
                                         <div className="flex items-center gap-4">
                                             <div className="relative group">
                                                 <Link to={`/professional/${pro.id}`} onClick={(e) => e.stopPropagation()}>
-                                                    <img
-                                                        src={pro.picture || "/icons/default-prof-avatar.png"}
-                                                        alt={pro.name}
-                                                        className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition" />
+                                                    {pro.picture ? (
+                                                        <img
+                                                            src={pro.picture}
+                                                            alt={pro.name}
+                                                            className="w-12 h-12 rounded-full object-cover"
+                                                        />
+                                                        ) : (
+                                                        <Avatar name={pro.name} picture={pro.picture} size="md" type="professional" />
+                                                        )}
                                                     <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
                                                         View Profile
                                                     </span>
@@ -355,10 +361,7 @@ export default function AdminDashboard(){
                                         <div className="flex items-center gap-4">
                                             <div className="relative group">
                                                 <Link to={`/user/${user.id}`} onClick={(e) => e.stopPropagation()}>
-                                                    <img
-                                                        src={user.picture || "/icons/default-avatar.png"}
-                                                        alt={user.username}
-                                                        className="w-12 h-12 rounded-full object-cover hover:opacity-80 transition" />
+                                                    <Avatar name={user.username} picture={user.picture} size="md" className="hover:opacity-80 transition"/>
                                                     <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
                                                         View Profile
                                                     </span>
@@ -481,7 +484,7 @@ export default function AdminDashboard(){
                                         setEditLocation(selectedProfessional.location || '');
                                         setEditPicture(selectedProfessional.picture || '');
                                     }}
-                                    className="w-full bg-gray-400 text-white py-2 rounded-lg hover:bg-gray-500 transition">
+                                    className="w-full bg-gray-400 font-bold text-white py-2 rounded-lg hover:bg-emerald-300 transition">
                                     Cancel
                                 </button>
                             </>
@@ -577,12 +580,12 @@ export default function AdminDashboard(){
                         <div className="flex gap-3 mt-6">
                             <button
                                 onClick={() => setShowAddModal(false)}
-                                className="flex-1 px-4 py-2 border rounded-lg">
+                                className="flex-1 px-4 py-2 font-bold hover:bg-emerald-600 border rounded-lg">
                                 Cancel
                             </button>
                             <button
                                 onClick={handleAddProfessional}
-                                className="flex-1 bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition">
+                                className="flex-1 bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg hover:bg-emerald-600 transition">
                                 Add Professional
                             </button>
                         </div>

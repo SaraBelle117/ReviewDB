@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { Star, MessageSquare, Edit2, Trash2, User, BrainCircuit, X } from 'lucide-react';
+import Avatar from '../components/Avatar';
+import { Star, MessageSquare, Edit2, Trash2, User, BrainCircuit, X, Bookmark } from 'lucide-react';
 
 export default function ProfessionalDetails() {
   const { id } = useParams();
@@ -11,6 +12,7 @@ export default function ProfessionalDetails() {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [editingReviewId, setEditingReviewId] = useState(null);
+  const [isSaved, setIsSaved] = useState(false);
   
   // Check if user is logged in 
   const userRole = localStorage.getItem('userRole');
@@ -59,7 +61,17 @@ export default function ProfessionalDetails() {
 
   useEffect(() => {
     fetchProfessional();
-  }, [id]);
+
+    if(userId) {
+      fetch(`http://localhost:5001/api/users/${userId}/saved`)
+            .then(res => res.json())
+            .then(data => {
+                setIsSaved(data.some(p => p.id === parseInt(id)));
+            })
+            .catch(err => console.error('Error checking saved:', err));
+
+    }
+  }, [userId, id]);
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
@@ -104,6 +116,30 @@ export default function ProfessionalDetails() {
       alert('Error submitting review: ' + err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleToggleSave = async () => {
+    if(!userId) {
+      alert('You must be logged in to save professionals.');
+      return;
+    }
+    try {
+        if (isSaved) {
+            await fetch(`http://localhost:5001/api/users/${userId}/saved/${id}`, {
+                method: 'DELETE'
+            });
+            setIsSaved(false);
+        } else {
+            await fetch(`http://localhost:5001/api/users/${userId}/saved`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ profId: parseInt(id) })
+            });
+            setIsSaved(true);
+        }
+    } catch (err) {
+        console.error('Error toggling save:', err);
     }
   };
 
@@ -193,11 +229,7 @@ export default function ProfessionalDetails() {
       
       {/* Header Profile Section */}
       <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col md:flex-row gap-6 items-center md:items-start border border-gray-100">
-        <img 
-          src={professional.picture || "/icons/default-prof-avatar.png"}
-          alt={professional.name} 
-          className="w-32 h-32 rounded-full object-cover border-4 border-[#A3EBB1]"
-        />
+        <Avatar name={professional.name} picture={professional.picture} size="lg" />
         <div className="flex-1 text-center md:text-left">
           <h1 className="text-3xl font-bold text-[#116530]">{professional.name}</h1>
           <p className="text-xl text-[#21B6A8] font-medium">{professional.category}</p>
@@ -207,6 +239,13 @@ export default function ProfessionalDetails() {
             <span className="text-gray-400">({(professional.reviews || []).length} reviews)</span>
           </div>
         </div>
+        {userRole && (
+          <button 
+            onClick={handleToggleSave}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <Bookmark className={`w-6 h-6 text-[#21B6A8] ${isSaved ? 'fill-current' : ''}`} />
+          </button>
+        )}
       </div>
 
       {/* AI Sentiment Summary Section */}

@@ -5,6 +5,7 @@ import { Star } from 'lucide-react';
 import { useCategories } from '../context/CategoriesContext';
 import searchIcon from "/icons/search.png";
 import filterIcon from "/icons/filter.png";
+import Avatar from '../components/Avatar';
 
 function RatingStars({rating}){
     const rounded = Math.round(rating);
@@ -58,11 +59,7 @@ function ProfessionalCard({professional}) {
             to={`/professional/${professional.id}`}
             className="rounded-xl bg-white shadow-lg p-4 hover:shadow-lg transition-shadow">
             <div className="flex items-center gap-3 mb-2">
-                <img 
-                    src={professional.picture || "/icons/default-prof-avatar.png"} 
-                    alt={professional.name}
-                    className="w-12 h-12 rounded-full object-cover"
-                />
+                <Avatar name={professional.name} picture={professional.picture} size="md" type="professional" className="" />
                 <div>
                     <h3 className="sara-professional-name">{professional.name}</h3>
                     <p className="text-sm text-gray-600">{professional.category}</p>

@@ -40,6 +40,16 @@ const db = mysql.createPool({
     database: process.env.DB_NAME
 });
 
+// Helper function to update avgRating for professionals
+const updateAvgRating = async (profId) => {
+    await db.query(`
+        UPDATE professionals 
+        SET avgRating = COALESCE((SELECT AVG(rating) FROM reviews WHERE profId = ?), 0)
+        WHERE id = ?
+    `, [profId, profId]);
+};
+
+
 /* USER ENDPOINTS */
 
 // Login Endpoint
@@ -125,6 +135,47 @@ app.get('/api/users/:id/saved', async (req, res) => {
             JOIN saved_professionals sp ON p.id = sp.profId
             WHERE sp.userId = ?`, [userId]);
         res.json(results);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// CREATE (POST) - Save new professional 
+app.post('/api/users/:id/saved', async (req, res) => {
+    const userId = req.params.id;
+    const { profId } = req.body;
+    
+    try {
+        // Check if already saved
+        const [existing] = await db.query(
+            'SELECT * FROM saved_professionals WHERE userId = ? AND profId = ?',
+            [userId, profId]
+        );
+        
+        if (existing.length > 0) {
+            return res.status(409).json({ message: 'Already saved' });
+        }
+        
+        await db.query(
+            'INSERT INTO saved_professionals (userId, profId) VALUES (?, ?)',
+            [userId, profId]
+        );
+        res.json({ success: true });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// DELETE (DELETE) - Unsave a professional
+app.delete('/api/users/:id/saved/:profId', async (req, res) => {
+    const { id, profId } = req.params;
+    
+    try {
+        await db.query(
+            'DELETE FROM saved_professionals WHERE userId = ? AND profId = ?',
+            [id, profId]
+        );
+        res.json({ success: true });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -401,6 +452,9 @@ app.post('/api/reviews', async (req, res) => {
       'INSERT INTO reviews (userId, profId, rating, comment) VALUES (?, ?, ?, ?)',
       [user_id, professional_id, rating, comment]
     );
+
+    //update avgRating
+    await updateAvgRating(professional_id);
     
     console.log('Review inserted successfully:', result.insertId);
     res.json({ success: true, message: "Review added!", reviewId: result.insertId });
@@ -422,7 +476,7 @@ app.put('/api/reviews/:id', async (req, res) => {
 
   try {
     // Verify the review belongs to the user
-    const [review] = await db.query('SELECT userId FROM reviews WHERE id = ?', [id]);
+    const [review] = await db.query('SELECT userId, profId FROM reviews WHERE id = ?', [id]);
     if (review.length === 0) {
       return res.status(404).json({ error: 'Review not found' });
     }
@@ -434,6 +488,9 @@ app.put('/api/reviews/:id', async (req, res) => {
       'UPDATE reviews SET rating = ?, comment = ? WHERE id = ?',
       [rating, comment, id]
     );
+
+    //update avgRating
+    await updateAvgRating(review[0].profId);
     
     res.json({ success: true, message: "Review updated!" });
   } catch (err) {
@@ -539,7 +596,7 @@ app.delete('/api/reviews/:id', async (req, res) => {
 
   try {
     // Verify the review belongs to the user
-    const [review] = await db.query('SELECT userId FROM reviews WHERE id = ?', [id]);
+    const [review] = await db.query('SELECT userId, profId FROM reviews WHERE id = ?', [id]);
     if (review.length === 0) {
       return res.status(404).json({ error: 'Review not found' });
     }
@@ -547,7 +604,14 @@ app.delete('/api/reviews/:id', async (req, res) => {
       return res.status(403).json({ error: 'Unauthorized to delete this review' });
     }
 
+    //save before deleting
+    const profId = review[0].profId;
+
     await db.query('DELETE FROM reviews WHERE id = ?', [id]);
+
+    //update avgRating
+    await updateAvgRating(profId);
+
     res.json({ success: true, message: "Review deleted!" });
   } catch (err) {
     console.error("Database error:", err);

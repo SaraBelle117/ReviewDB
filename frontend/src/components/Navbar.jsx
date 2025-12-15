@@ -1,5 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import Avatar from '../components/Avatar';
 
 export default function Navbar() {
   const userName = localStorage.getItem('userName');
@@ -40,19 +41,8 @@ export default function Navbar() {
       {isLoggedIn && (
         <div className="relative group">
             <Link to="/user">
-            {hasValidPicture ? (
-                <img
-                src={userPicture}
-                alt="profile"
-                className="w-8 h-8 rounded-full object-cover cursor-pointer border border-emerald-500"
-                />
-            ) : (
-                <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white text-sm font-bold cursor-pointer hover:bg-emerald-600 transition-colors">
-                {userName.charAt(0).toUpperCase()}
-                </div>
-            )}
+            <Avatar name={userName} picture={userPicture} size="sm" />
             </Link>
-
             <span className="absolute top-10 right-0 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50">
             My Dashboard
             </span>

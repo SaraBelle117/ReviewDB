@@ -3,6 +3,7 @@ import React, {useState, useEffect} from 'react';
 import {useParams, Link} from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { useCategories } from '../context/CategoriesContext';
+import Avatar from '../components/Avatar';
 
 function RatingStars({rating}){
     const rounded = Math.round(rating);
@@ -66,7 +67,7 @@ export default function UserDashboard() {
               } else {
                 localStorage.removeItem('userPicture');
               }
-});
+          });
         
         // Fetch saved professionals
         fetch(`http://localhost:5001/api/users/${userId}/saved`)
@@ -77,12 +78,12 @@ export default function UserDashboard() {
         fetch(`http://localhost:5001/api/users/${userId}/reviews`)
             .then(res => res.json())
             .then(data => setReviews(data));
-    }, [id, userId]);
-        
+
         // Fetch requested professionals 
         fetch(`http://localhost:5001/api/users/${userId}/requests`)
             .then(res => res.json())
             .then(data => setMyRequests(data));
+    }, [id, userId]);
 
     const handleSave = async () => {
         const res = await fetch(`http://localhost:5001/api/users/${userId}`, {
@@ -149,19 +150,19 @@ export default function UserDashboard() {
               {/* LEFT SIDEBAR */}
               <aside className="w-80 bg-white/40 backdrop-blur-md border-r p-6 flex flex-col items-center">
                 <div className={`relative ${isEditing ? 'cursor-pointer group' : ''}`} onClick={() => isEditing && document.getElementById('profilePicInput').click()}>
-                  <img
-                    src={isEditing && editPicture ? editPicture : (user.picture || "/icons/default-avatar.png")}
-                    alt="profile"
-                    className={`w-32 h-32 rounded-full object-cover ${isEditing ? 'group-hover:opacity-70 transition' : ''}`}
+                  <Avatar 
+                    name={user.username} 
+                    picture={isEditing && editPicture ? editPicture : user.picture} 
+                    size="lg" 
+                    className={isEditing ? 'group-hover:opacity-70 transition' : ''} 
                   />
                   {isEditing && (<>
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                <span className="text-sm bg-black/50 text-white px-2 py-1 rounded">Change</span>
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                      <span className="text-sm bg-black/50 text-white px-2 py-1 rounded">Change</span>
+                    </div>
+                    <input type="file" id="profilePicInput" className="hidden" accept="image/*" onChange={handleImageChange}/>
+                  </>)}
                 </div>
-                <input type="file" id="profilePicInput" className="hidden" accept="image/*" onChange={handleImageChange}/>
-                </>
-                )}
-              </div>
         <h2 className="text-2xl font-bold mt-4">{user.username}</h2>
 
         <p className="text-gray-500 text-sm mt-1">
@@ -261,12 +262,7 @@ export default function UserDashboard() {
                   className="bg-white p-4 rounded-xl shadow hover:shadow-md transition"
                 >
                   <div className="flex items-center gap-4">
-                    <img
-                      src={pro.picture || "/icons/default-prof-avatar.png"}
-                      alt={pro.name}
-                      className="w-16 h-16 rounded-full object-cover"
-                    />
-
+                    <Avatar name={pro.name} picture={pro.picture} size="md" type="professional" className="object-cover" />
                     <div>
                       <p className="text-lg font-semibold">{pro.name}</p>
                       <p className="text-gray-600 text-sm">{pro.category}</p>
@@ -282,42 +278,44 @@ export default function UserDashboard() {
         </section>
 
         {/* MY REVIEWS */}
-        <section id="reviews">
-          <h3 className="text-2xl font-bold mb-4">My reviews</h3>
+        <div className="max-h-[400px] scrollbar-subtle overflow-y-auto space-y-2">
+          <section id="reviews">
+            <h3 className="text-2xl font-bold mb-4">My reviews</h3>
 
-          {reviews.length === 0 ? (
-            <p className="text-gray-500">You haven't written any reviews yet.</p>
-          ) : (
-            <div className="space-y-4">
-              {reviews.map((review) => (
-                <div
-                  key={review.id}
-                  className="bg-white p-5 rounded-xl shadow border border-gray-100"
-                >
-                  <p className="text-sm text-gray-500">
-                    Review for{" "}
-                    <Link
-                      to={`/professional/${review.profId}`}
-                      className="text-green-700 hover:underline font-medium"
-                    >
-                      {review.profName}
-                    </Link>
-                  </p>
+            {reviews.length === 0 ? (
+              <p className="text-gray-500">You haven't written any reviews yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {reviews.map((review) => (
+                  <div
+                    key={review.id}
+                    className="bg-white p-5 rounded-xl shadow border border-gray-100"
+                  >
+                    <p className="text-sm text-gray-500">
+                      Review for{" "}
+                      <Link
+                        to={`/professional/${review.profId}`}
+                        className="text-green-700 hover:underline font-medium"
+                      >
+                        {review.profName}
+                      </Link>
+                    </p>
 
-                  <div className="flex items-center gap-2 mt-1">
-                  <RatingStars rating={review.rating} />
-                  <span className="text-gray-700 font-semibold">({review.rating})</span>
+                    <div className="flex items-center gap-2 mt-1">
+                    <RatingStars rating={review.rating} />
+                    <span className="text-gray-700 font-semibold">({review.rating})</span>
+                    </div>
+                    <p className="text-gray-600 mt-2">{review.comment}</p>
+
+                    <p className="text-xs text-gray-400 mt-2">
+                      {new Date(review.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
-                  <p className="text-gray-600 mt-2">{review.comment}</p>
-
-                  <p className="text-xs text-gray-400 mt-2">
-                    {new Date(review.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
         {/* MY REQUESTS */}
         <section id="requests">
             <div className="flex justify-between items-center mb-4">

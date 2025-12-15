@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { useCategories } from '../context/CategoriesContext';
+import Avatar from '../components/Avatar';
 
 
 function RatingStars({rating}){
@@ -48,6 +49,8 @@ export default function Home (){
                     }
                 }
                 setDisplayCategories(padded);
+                const evenCount = padded.length % 2 === 0 ? padded.length : padded.length - 1;
+                setDisplayCategories(padded.slice(0, evenCount));
             })
             .catch(err => console.error('Error fetching professionals: ', err));
     }, []);
@@ -88,10 +91,7 @@ export default function Home (){
                             to={`/professional/${pro.id}`}
                             className="sara-prof-button">
                                 <div className="flex items-center gap-4">
-                                    <img
-                                        src={pro.picture || "/icons/default-prof-avatar.png"}
-                                        alt={pro.name}
-                                        className="w-12 h-12 rounded-full object-cover" />
+                                    <Avatar name={pro.name} picture={pro.picture} size="md" type="professional" />
                             <div>
                                 <p className="text-left text-white font-bold">{pro.name}</p>
                                 <p className="text-left text-white">{pro.category}</p>
