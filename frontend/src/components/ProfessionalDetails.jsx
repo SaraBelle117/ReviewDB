@@ -229,7 +229,7 @@ export default function ProfessionalDetails() {
       
       {/* Header Profile Section */}
       <div className="bg-white rounded-2xl shadow-lg p-6 flex flex-col md:flex-row gap-6 items-center md:items-start border border-gray-100">
-        <Avatar name={professional.name} picture={professional.picture} size="lg" />
+        <Avatar name={professional.name} picture={professional.picture} size="lg" type="professional" />
         <div className="flex-1 text-center md:text-left">
           <h1 className="text-3xl font-bold text-[#116530]">{professional.name}</h1>
           <p className="text-xl text-[#21B6A8] font-medium">{professional.category}</p>
