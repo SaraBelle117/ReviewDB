@@ -1,6 +1,6 @@
 // UserDashboard.jsx by Sara Theriault
-import React, {useState, useEffect} from 'react';
-import {useParams, Link} from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { useCategories } from '../context/CategoriesContext';
 import Avatar from '../components/Avatar';
@@ -21,6 +21,7 @@ function RatingStars({rating}){
 }
 
 export default function UserDashboard() {
+    const navigate = useNavigate();
     const { categories: allCategories = [], loading: categoriesLoading } = useCategories();
     const {id} = useParams();
     const loggedInUserId = localStorage.getItem('userId');
@@ -117,29 +118,35 @@ export default function UserDashboard() {
       }
     };
 
-    const handleSubmitRequest = async () => {
-      try {
-          const res = await fetch('http://localhost:5001/api/professional-requests', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                  ...newRequest,
-                  requestedBy: userId
-              })
-          });
-          
-          if (res.ok) {
-              setShowRequestModal(false);
-              setNewRequest({ name: '', category: '', location: '', reason: '' });
-              // Refresh requests
-              fetch(`http://localhost:5001/api/users/${userId}/requests`)
-                  .then(res => res.json())
-                  .then(data => setMyRequests(data));
-          }
-      } catch (err) {
-          console.error('Failed to submit request:', err);
-      }
-  };
+const handleSubmitRequest = async () => {
+    try {
+        const res = await fetch('http://localhost:5001/api/professional-requests', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                ...newRequest,
+                requestedBy: userId
+            })
+        });
+        
+        if (res.ok) {
+            setShowRequestModal(false);
+            
+            // Navigate to confirmation page
+            navigate('/confirmation', { 
+                state: { 
+                    message: `Your request for ${newRequest.name} has been submitted successfully! An admin will review it soon.`,
+                    returnPath: '/user'
+                }
+            });
+            
+            // Reset form
+            setNewRequest({ name: '', category: '', location: '', reason: '' });
+        }
+    } catch (err) {
+        console.error('Failed to submit request:', err);
+    }
+};
 
     if(!user){
         return <div className="p-6 text-center">Loading profile...</div>
