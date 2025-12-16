@@ -1,12 +1,13 @@
 // AdminDashboard.jsx by Sara Theriault
-import {useState, useEffect} from 'react';
-import {X, Check, XCircle} from 'lucide-react';
-import {Link} from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { X, Check, XCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCategories } from '../context/CategoriesContext';
 import Avatar from '../components/Avatar';
 
 
 export default function AdminDashboard(){
+    const navigate = useNavigate();
     const { categories: allCategories = [], loading: categoriesLoading } = useCategories();
     const [professionals, setProfessionals] = useState([]);
     const [users, setUsers] = useState([]);
@@ -139,19 +140,8 @@ export default function AdminDashboard(){
     };
 
     const handleDeleteProfessional = async (id) => {
-        if (!confirm('Are you sure? This will also delete all reviews for this professional.')) return;
-        
-        try {
-            const res = await fetch(`http://localhost:5001/api/professionals/${id}`, {
-                method: 'DELETE'
-            });
-            if (res.ok) {
-                setSelectedProfessional(null);
-                fetchProfessionals();
-            }
-        } catch (err) {
-            console.error('Failed to delete professional:', err);
-        }
+        // Navigate to delete professional page 
+        navigate(  `/admin/delete-professional/${id}`);
     };
 
     const handleSaveProfessional = async () => {
