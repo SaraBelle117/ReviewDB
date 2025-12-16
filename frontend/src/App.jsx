@@ -9,6 +9,7 @@ import ProfessionalDetails from "./components/ProfessionalDetails";
 import AdminDashboard from "./pages/AdminDashboard";
 import DeleteProfessionalConfirmation from "./pages/DeleteProfessionalConfirmation";
 import ConfirmationPage from "./pages/ConfirmationPage";
+import About from "./pages/About";
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
             <Route path="/admin" element={localStorage.getItem('userRole') === 'admin' ? <AdminDashboard /> : <Navigate to="/" replace />} />
             <Route path="/admin/delete-professional/:id" element={<DeleteProfessionalConfirmation />} />
             <Route path="/confirmation" element={<ConfirmationPage />} />
+            <Route path="/about" element={<About />} />
           </Routes>
         </main>
       </div>

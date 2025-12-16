@@ -35,6 +35,7 @@ export default function Navbar() {
         <Link to="/" className="nav-link">Home</Link>
         <Link to="/auth" className="nav-link">Login/Sign Up</Link>
         <Link to="/search" className="nav-link">Find Professionals</Link>
+        <Link to="/about" className="nav-link">About</Link>
       </div>
       
       {/* Profile circle - far right */}
