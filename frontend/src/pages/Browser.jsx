@@ -132,6 +132,7 @@ export default function Browser () {
 
     return(
         <div className="p-6">
+            {/* Search bar */}
             <SearchHeader
                 search={search}
                 onSearchChange={setSearch}
